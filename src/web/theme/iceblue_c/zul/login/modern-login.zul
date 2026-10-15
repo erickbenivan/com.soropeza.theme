@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Soropeza Theme for iDempiere - split-screen login.
+
+  Same structure as iceblue_c/zul/login/login.zul (WLogin needs the "layout" id and the
+  four border regions), with the west region replaced by a brand panel.
+
+  Not used unless a Theme Customization record of the System tenant maps
+  "zul/login/login.zul" to "zul/login/modern-login.zul" (see README).
+-->
+<zk>
+<borderlayout id="layout" sclass="login-window modern-login">
+	<center border="none" autoscroll="true" style="background-color: transparent;">
+		<vlayout use="org.adempiere.webui.component.FlexVlayout"
+			pack="center" align="center" hflex="1" vflex="1">
+			<window use="org.adempiere.webui.window.LoginWindow" id="loginWindow"/>
+		</vlayout>
+	</center>
+	<east sclass="login-east-panel">
+		<include src="~./theme/iceblue_c/zul/login/login-right.zul"/>
+	</east>
+	<west sclass="login-west-panel modern-login-hero" size="46%" border="none">
+		<include src="~./theme/iceblue_c/zul/login/modern-login-hero.zul"/>
+	</west>
+	<north sclass="login-north-panel">
+		<include src="~./theme/iceblue_c/zul/login/login-top.zul"/>
+	</north>
+	<south sclass="login-south-panel">
+		<include src="~./theme/iceblue_c/zul/login/login-bottom.zul"/>
+	</south>
+</borderlayout>
+</zk>

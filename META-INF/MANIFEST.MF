@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Soropeza Theme for iDempiere
+Bundle-SymbolicName: com.soropeza.theme
+Bundle-Version: 13.0.0.qualifier
+Bundle-Vendor: Sergio Oropeza
+Fragment-Host: org.adempiere.ui.zk;bundle-version="13.0.0"
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Automatic-Module-Name: com.soropeza.theme

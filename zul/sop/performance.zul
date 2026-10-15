@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Soropeza Theme for iDempiere - "Performance" dashboard gadget.
+
+  Same goals as the standard Performance gadget (MGoal.getUserGoals), drawn as progress
+  bars instead of gauges. The bar takes the color of the goal's color schema; a click opens
+  the standard drill-down (WPerformanceDetail).
+
+  Register it in Dashboard Content with ZulFilePath = /zul/sop/performance.zul
+-->
+<zk>
+<zscript><![CDATA[
+	import java.awt.Color;
+	import java.math.BigDecimal;
+	import java.text.DecimalFormat;
+	import java.util.ArrayList;
+	import java.util.HashMap;
+	import org.adempiere.webui.apps.graph.WPerformanceDetail;
+	import org.compiere.model.MGoal;
+	import org.compiere.util.CLogger;
+	import org.compiere.util.DisplayType;
+	import org.compiere.util.Env;
+
+	ctx = Env.getCtx();
+	es = Env.getAD_Language(ctx).startsWith("es");
+	log = CLogger.getCLogger("com.soropeza.theme.performance");
+	DecimalFormat numFormat = DisplayType.getNumberFormat(DisplayType.Amount, Env.getLanguage(ctx));
+	numFormat.setMaximumFractionDigits(0);
+	numFormat.setMinimumFractionDigits(0);
+
+	goals = new ArrayList();
+	try {
+		MGoal[] list = MGoal.getUserGoals(ctx, Env.getAD_User_ID(ctx));
+		for (int i = 0; list != null && i < list.length; i++) {
+			MGoal g = list[i];
+			HashMap r = new HashMap();
+			int pct = g.getPercent();
+			r.put("goal", g);
+			r.put("name", g.getName());
+			r.put("percent", pct + "%");
+			r.put("width", "width: " + Math.max(0, Math.min(pct, 100)) + "%;"
+				+ (g.getColor() != null ? " background-color: " + String.format("#%02x%02x%02x", new Object[] {
+					Integer.valueOf(g.getColor().getRed()), Integer.valueOf(g.getColor().getGreen()), Integer.valueOf(g.getColor().getBlue())}) + ";" : ""));
+			BigDecimal actual = g.getMeasureActual();
+			BigDecimal target = g.getMeasureTarget();
+			r.put("actual", (es ? "Real: " : "Actual: ") + (actual == null ? "—" : numFormat.format(actual)));
+			r.put("target", (es ? "Meta: " : "Target: ") + (target == null ? "—" : numFormat.format(target)));
+			goals.add(r);
+		}
+	} catch (Exception e) {
+		log.warning(e.getLocalizedMessage());
+	}
+	emptyText = es ? "No hay indicadores de desempeño para este usuario." : "No performance goals for this user.";
+]]></zscript>
+<div sclass="sop-perf">
+	<label sclass="sop-empty" value="${emptyText}" if="${empty goals}"/>
+	<div forEach="${goals}" sclass="sop-perf-item sop-link" onClick='new WPerformanceDetail((MGoal) self.getAttribute("goal"))'>
+		<custom-attributes goal="${each.goal}"/>
+		<div sclass="sop-perf-head">
+			<label sclass="sop-perf-name" value="${each.name}"/>
+			<label sclass="sop-perf-pct" value="${each.percent}"/>
+		</div>
+		<div sclass="sop-perf-track"><div sclass="sop-perf-bar" style="${each.width}"/></div>
+		<div sclass="sop-perf-foot">
+			<label value="${each.actual}"/>
+			<label value="${each.target}"/>
+		</div>
+	</div>
+</div>
+</zk>

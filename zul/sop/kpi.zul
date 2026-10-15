@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Soropeza Theme for iDempiere - "Indicators" dashboard gadget.
+
+  Four stat cards with real data, filtered by the role's data access:
+    1. Sales orders entered today, vs yesterday.
+    2. Sales invoiced this month (in the accounting currency), vs the same days of last month.
+    3. Completed sales orders with lines still to deliver.
+    4. Workflow activities waiting for the user (same count as the Activities gadget).
+  Cards 1 to 3 open the matching records.
+
+  Register it in Dashboard Content with ZulFilePath = /zul/sop/kpi.zul
+-->
+<zk>
+<zscript><![CDATA[
+	import java.math.BigDecimal;
+	import java.math.RoundingMode;
+	import java.sql.Timestamp;
+	import java.text.DecimalFormat;
+	import java.util.ArrayList;
+	import java.util.Calendar;
+	import java.util.HashMap;
+	import org.adempiere.webui.apps.AEnv;
+	import org.adempiere.webui.dashboard.DPActivitiesModel;
+	import org.compiere.model.MQuery;
+	import org.compiere.model.MRole;
+	import org.compiere.util.CLogger;
+	import org.compiere.util.DB;
+	import org.compiere.util.DisplayType;
+	import org.compiere.util.Env;
+
+	ctx = Env.getCtx();
+	es = Env.getAD_Language(ctx).startsWith("es");
+	role = MRole.getDefault();
+	log = CLogger.getCLogger("com.soropeza.theme.kpi");
+
+	Timestamp startOfDay(Calendar c) {
+		Calendar d = (Calendar) c.clone();
+		d.set(Calendar.HOUR_OF_DAY, 0); d.set(Calendar.MINUTE, 0); d.set(Calendar.SECOND, 0); d.set(Calendar.MILLISECOND, 0);
+		return new Timestamp(d.getTimeInMillis());
+	}
+	Timestamp plusDays(Timestamp t, int days) {
+		Calendar c = Calendar.getInstance(); c.setTimeInMillis(t.getTime()); c.add(Calendar.DAY_OF_MONTH, days);
+		return new Timestamp(c.getTimeInMillis());
+	}
+	Timestamp plusMonths(Timestamp t, int months) {
+		Calendar c = Calendar.getInstance(); c.setTimeInMillis(t.getTime()); c.add(Calendar.MONTH, months);
+		return new Timestamp(c.getTimeInMillis());
+	}
+	BigDecimal value(String sql, String tableAlias, Object p1, Object p2) {
+		ArrayList params = new ArrayList();
+		if (p1 != null) params.add(p1);
+		if (p2 != null) params.add(p2);
+		try {
+			String secured = role.addAccessSQL(sql, tableAlias, MRole.SQL_FULLYQUALIFIED, MRole.SQL_RO);
+			BigDecimal v = DB.getSQLValueBDEx(null, secured, params);
+			return v == null ? BigDecimal.ZERO : v;
+		} catch (Exception e) {
+			log.warning(e.getLocalizedMessage());
+			return null;
+		}
+	}
+	String trend(BigDecimal current, BigDecimal previous, String period) {
+		if (current == null || previous == null || previous.signum() == 0)
+			return "";
+		BigDecimal pct = current.subtract(previous).multiply(Env.ONEHUNDRED).divide(previous.abs(), 0, RoundingMode.HALF_UP);
+		return (pct.signum() > 0 ? "+" : "") + pct.toPlainString() + "% " + period;
+	}
+	String trendClass(String trendText) {
+		if (trendText.length() == 0) return "sop-kpi-trend-none";
+		return trendText.startsWith("-") ? "sop-kpi-trend-down" : (trendText.startsWith("+") ? "sop-kpi-trend-up" : "sop-kpi-trend-flat");
+	}
+
+	Calendar now = Calendar.getInstance();
+	Timestamp today = startOfDay(now);
+	Timestamp tomorrow = plusDays(today, 1);
+	Timestamp yesterday = plusDays(today, -1);
+	Calendar m = (Calendar) now.clone(); m.set(Calendar.DAY_OF_MONTH, 1);
+	Timestamp monthStart = startOfDay(m);
+	Timestamp prevMonthStart = plusMonths(monthStart, -1);
+	// same number of days into last month, so the comparison is fair mid-month
+	Timestamp prevMonthCut = plusMonths(tomorrow, -1);
+	if (prevMonthCut.after(monthStart)) prevMonthCut = monthStart;
+
+	DecimalFormat intFormat = DisplayType.getNumberFormat(DisplayType.Integer, Env.getLanguage(ctx));
+	DecimalFormat amtFormat = DisplayType.getNumberFormat(DisplayType.Amount, Env.getLanguage(ctx));
+	amtFormat.setMaximumFractionDigits(0);
+	amtFormat.setMinimumFractionDigits(0);
+	String fmt(DecimalFormat f, BigDecimal v) { return v == null ? "—" : f.format(v); }
+
+	String sqlOrders = "SELECT COUNT(*) FROM C_Order o WHERE o.IsSOTrx='Y' AND o.DocStatus NOT IN ('VO','RE') AND o.DateOrdered>=? AND o.DateOrdered<?";
+	BigDecimal ordersToday = value(sqlOrders, "o", today, tomorrow);
+	BigDecimal ordersYesterday = value(sqlOrders, "o", yesterday, today);
+
+	String sqlInvoiced = "SELECT SUM(currencyBase(i.GrandTotal, i.C_Currency_ID, i.DateAcct, i.AD_Client_ID, i.AD_Org_ID)"
+		+ " * CASE WHEN dt.DocBaseType='ARC' THEN -1 ELSE 1 END) FROM C_Invoice i"
+		+ " INNER JOIN C_DocType dt ON (dt.C_DocType_ID=i.C_DocType_ID)"
+		+ " WHERE i.IsSOTrx='Y' AND i.DocStatus IN ('CO','CL') AND i.DateInvoiced>=? AND i.DateInvoiced<?";
+	BigDecimal invoicedMonth = value(sqlInvoiced, "i", monthStart, tomorrow);
+	BigDecimal invoicedPrev = value(sqlInvoiced, "i", prevMonthStart, prevMonthCut);
+	String currency = DB.getSQLValueString(null, "SELECT c.ISO_Code FROM AD_ClientInfo ci"
+		+ " INNER JOIN C_AcctSchema a ON (a.C_AcctSchema_ID=ci.C_AcctSchema1_ID)"
+		+ " INNER JOIN C_Currency c ON (c.C_Currency_ID=a.C_Currency_ID) WHERE ci.AD_Client_ID=?", Env.getAD_Client_ID(ctx));
+
+	String whereToDeliver = "IsSOTrx='Y' AND DocStatus='CO' AND EXISTS (SELECT 1 FROM C_OrderLine ol"
+		+ " WHERE ol.C_Order_ID=C_Order.C_Order_ID AND ol.M_Product_ID IS NOT NULL AND ol.QtyOrdered>ol.QtyDelivered)";
+	BigDecimal toDeliver = value("SELECT COUNT(*) FROM C_Order WHERE " + whereToDeliver, "C_Order", null, null);
+
+	int workflow = 0;
+	int unprocessed = 0;
+	try {
+		workflow = DPActivitiesModel.getWorkflowCount();
+		unprocessed = DPActivitiesModel.getUnprocessedCount();
+	} catch (Exception e) {
+		log.warning(e.getLocalizedMessage());
+	}
+
+	cards = new ArrayList();
+	HashMap card(String key, String icon, String label, String value, String trendText, String note) {
+		HashMap c = new HashMap();
+		c.put("key", key); c.put("icon", icon); c.put("label", label); c.put("value", value);
+		c.put("trend", trendText); c.put("trendClass", trendClass(trendText)); c.put("note", note);
+		return c;
+	}
+	t1 = trend(ordersToday, ordersYesterday, es ? "vs. ayer" : "vs. yesterday");
+	cards.add(card("orders", "z-icon-shopping-cart", es ? "Pedidos de venta hoy" : "Sales orders today",
+		fmt(intFormat, ordersToday), t1, t1.length() == 0 ? (es ? "Ayer: " : "Yesterday: ") + fmt(intFormat, ordersYesterday) : ""));
+	t2 = trend(invoicedMonth, invoicedPrev, es ? "vs. mes anterior" : "vs. last month");
+	cards.add(card("invoiced", "z-icon-money", es ? "Facturado este mes" : "Invoiced this month",
+		(currency != null ? currency + " " : "") + fmt(amtFormat, invoicedMonth), t2,
+		t2.length() == 0 ? (es ? "Mes anterior: " : "Last month: ") + fmt(amtFormat, invoicedPrev) : ""));
+	cards.add(card("deliver", "z-icon-truck", es ? "Pedidos por entregar" : "Orders to deliver",
+		fmt(intFormat, toDeliver), "", es ? "Completos con líneas pendientes" : "Completed, with lines pending"));
+	cards.add(card("workflow", "z-icon-tasks", es ? "Workflow por atender" : "Workflow to attend",
+		String.valueOf(workflow), "",
+		unprocessed > 0 ? unprocessed + (es ? " documentos sin procesar" : " unprocessed documents") : (es ? "Actividades asignadas" : "Assigned activities")));
+
+	void open(String key) {
+		MQuery q = null;
+		if ("orders".equals(key)) {
+			q = new MQuery("C_Order");
+			q.addRestriction("IsSOTrx='Y' AND DocStatus NOT IN ('VO','RE') AND DateOrdered>=" + DB.TO_DATE(today, true)
+				+ " AND DateOrdered<" + DB.TO_DATE(tomorrow, true));
+		} else if ("invoiced".equals(key)) {
+			q = new MQuery("C_Invoice");
+			q.addRestriction("IsSOTrx='Y' AND DocStatus IN ('CO','CL') AND DateInvoiced>=" + DB.TO_DATE(monthStart, true)
+				+ " AND DateInvoiced<" + DB.TO_DATE(tomorrow, true));
+		} else if ("deliver".equals(key)) {
+			q = new MQuery("C_Order");
+			q.addRestriction(whereToDeliver);
+		}
+		if (q != null)
+			AEnv.zoom(q);
+	}
+]]></zscript>
+<div sclass="sop-kpi">
+	<div forEach="${cards}" sclass="${each.key == 'workflow' ? 'sop-kpi-card' : 'sop-kpi-card sop-kpi-link'}"
+		onClick='open((String) self.getAttribute("key"))'>
+		<custom-attributes key="${each.key}"/>
+		<div sclass="sop-kpi-head">
+			<label sclass="sop-kpi-label" value="${each.label}"/>
+			<span sclass="${each.icon} sop-kpi-icon sop-kpi-icon-${each.key}"/>
+		</div>
+		<label sclass="sop-kpi-value" value="${each.value}"/>
+		<div sclass="sop-kpi-foot">
+			<label sclass="sop-kpi-trend ${each.trendClass}" value="${each.trend}" if="${each.trend != ''}"/>
+			<label sclass="sop-kpi-note" value="${each.note}" if="${each.note != ''}"/>
+		</div>
+	</div>
+</div>
+</zk>

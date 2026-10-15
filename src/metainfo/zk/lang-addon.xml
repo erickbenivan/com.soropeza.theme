@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language-addon>
+	<addon-name>com.soropeza.theme</addon-name>
+	<language-name>xul/html</language-name>
+	<!-- light/dark and density switch in the desktop header (client side only) -->
+	<javascript src="~./js/sop/theme-toggle.js"/>
+</language-addon>

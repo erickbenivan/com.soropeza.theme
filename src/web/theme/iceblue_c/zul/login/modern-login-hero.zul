@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Soropeza Theme for iDempiere - brand panel shown left of the login form.
+
+  Every text can be replaced with an AD_Message (translatable from the Message window):
+    SOP_LoginHeroName, SOP_LoginHeroSubtitle, SOP_LoginHeroBadge, SOP_LoginHeroTitle,
+    SOP_LoginHeroText, SOP_LoginHeroCard1Title, SOP_LoginHeroCard1Text (and Card2, Card3).
+  A message whose text is "-" hides that element. Missing messages fall back to the
+  defaults below (Spanish or English, after the browser language).
+
+  Texts and SysConfig are read straight from the DB on each load, so edits show up without a cache reset.
+
+  SysConfig (System tenant):
+    ZK_LOGO_LARGE              standard iDempiere large logo, also used here
+    SOP_LOGIN_HERO_LOGO_WHITE  Y/N, paint the logo white (default Y for the iDempiere logo, N otherwise)
+    SOP_LOGIN_HERO_COLOR       base color of the panel, e.g. #0F766E (default #1E40AF)
+-->
+<?component name="loginInfo" inline="true" macroURI="~./theme/iceblue_c/zul/login/login-info.zul"?>
+<zk>
+<zscript><![CDATA[
+	import java.sql.PreparedStatement;
+	import java.sql.ResultSet;
+	import java.util.HashMap;
+	import org.compiere.Adempiere;
+	import org.compiere.util.DB;
+	import org.compiere.util.Language;
+	import org.adempiere.webui.theme.ThemeManager;
+	import org.zkoss.util.Locales;
+
+	es = "es".equals(Locales.getCurrent().getLanguage());
+	adLanguage = Language.getAD_Language(Locales.getCurrent());
+
+	// Read the texts and settings straight from the DB: the Msg and MSysConfig caches would hide
+	// changes until a cache reset, and missing keys would log "NOT found" on every login page load.
+	texts = new HashMap();
+	PreparedStatement pstmt = null;
+	ResultSet rs = null;
+	try {
+		pstmt = DB.prepareStatement("SELECT m.Value, COALESCE(t.MsgText, m.MsgText) FROM AD_Message m"
+			+ " LEFT JOIN AD_Message_Trl t ON (t.AD_Message_ID=m.AD_Message_ID AND t.AD_Language=? AND t.IsActive='Y')"
+			+ " WHERE m.Value LIKE 'SOP_LoginHero%' AND m.IsActive='Y'", null);
+		pstmt.setString(1, adLanguage);
+		rs = pstmt.executeQuery();
+		while (rs.next())
+			texts.put(rs.getString(1), rs.getString(2));
+	} catch (Exception e) {
+		// keep the defaults
+	} finally {
+		DB.close(rs, pstmt);
+	}
+	settings = new HashMap();
+	try {
+		pstmt = DB.prepareStatement("SELECT Name, Value FROM AD_SysConfig WHERE AD_Client_ID=0 AND IsActive='Y'"
+			+ " AND Name IN ('ZK_LOGO_LARGE','SOP_LOGIN_HERO_LOGO_WHITE','SOP_LOGIN_HERO_COLOR')", null);
+		rs = pstmt.executeQuery();
+		while (rs.next())
+			settings.put(rs.getString(1), rs.getString(2) == null ? "" : rs.getString(2).trim());
+	} catch (Exception e) {
+		// keep the defaults
+	} finally {
+		DB.close(rs, pstmt);
+	}
+
+	String text(String key, String esDefault, String enDefault) {
+		if (!texts.containsKey(key))
+			return es ? esDefault : enDefault;
+		String value = (String) texts.get(key);
+		if (value == null)
+			return "";
+		value = value.trim();
+		return "-".equals(value) ? "" : value;
+	}
+
+	String setting(String name, String defaultValue) {
+		String value = (String) settings.get(name);
+		return value == null || value.length() == 0 ? defaultValue : value;
+	}
+
+	heroName = text("SOP_LoginHeroName", "iDempiere", "iDempiere");
+	heroSubtitle = text("SOP_LoginHeroSubtitle", Adempiere.SUB_TITLE, Adempiere.SUB_TITLE);
+	heroBadge = text("SOP_LoginHeroBadge", "Código abierto · GPL v2", "Open source · GPL v2");
+	heroTitle = text("SOP_LoginHeroTitle", "Toda tu empresa, en un solo sistema", "Your whole business, in one system");
+	heroText = text("SOP_LoginHeroText",
+		"ERP, CRM y SCM de código abierto, desarrollado y mantenido por una comunidad global.",
+		"Open source ERP, CRM and SCM, built and maintained by a global community.");
+	card1Title = text("SOP_LoginHeroCard1Title", "Finanzas", "Finance");
+	card1Text = text("SOP_LoginHeroCard1Text", "Contabilidad, impuestos y tesorería.", "Accounting, taxes and treasury.");
+	card2Title = text("SOP_LoginHeroCard2Title", "Ventas y compras", "Sales and purchasing");
+	card2Text = text("SOP_LoginHeroCard2Text", "Pedidos, facturación y pagos.", "Orders, invoicing and payments.");
+	card3Title = text("SOP_LoginHeroCard3Title", "Inventario", "Inventory");
+	card3Text = text("SOP_LoginHeroCard3Text", "Almacenes, lotes y producción.", "Warehouses, lots and manufacturing.");
+	showCards = card1Title.length() + card1Text.length() + card2Title.length() + card2Text.length()
+		+ card3Title.length() + card3Text.length() > 0;
+
+	logo = setting("ZK_LOGO_LARGE", ThemeManager.getThemeResource("images/login-logo.png"));
+	stockLogo = logo.endsWith("/images/login-logo.png");
+	logoWhite = "Y".equalsIgnoreCase(setting("SOP_LOGIN_HERO_LOGO_WHITE", stockLogo ? "Y" : "N"));
+	logoSclass = (stockLogo ? "mlh-logo-link mlh-logo-stock" : "mlh-logo-link mlh-logo-custom")
+		+ (logoWhite ? " mlh-logo-white" : "");
+
+	// only a plain hex color reaches the stylesheet
+	heroColor = setting("SOP_LOGIN_HERO_COLOR", "");
+	heroStyle = heroColor.matches("#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?")
+		? ".modern-login.login-window { --mlh-color: " + heroColor + "; }" : "";
+
+	isVersionShown = Adempiere.isVersionShown();
+	versionText = isVersionShown ? "iDempiere " + Adempiere.MAIN_VERSION : "";
+]]></zscript>
+<style if="${heroStyle != ''}" content="${heroStyle}"/>
+<div sclass="mlh">
+	<div sclass="mlh-top">
+		<div sclass="mlh-brand">
+			<a href="https://www.idempiere.org" target="_blank" sclass="${logoSclass}" if="${stockLogo}">
+				<image src="${logo}" sclass="mlh-logo"/>
+			</a>
+			<div sclass="${logoSclass}" if="${!stockLogo}">
+				<image src="${logo}" sclass="mlh-logo"/>
+			</div>
+			<div sclass="mlh-brand-text">
+				<label sclass="mlh-name" value="${heroName}" if="${heroName != ''}"/>
+				<label sclass="mlh-subtitle" value="${heroSubtitle}" if="${heroSubtitle != ''}"/>
+			</div>
+		</div>
+
+		<div sclass="mlh-copy">
+			<div sclass="mlh-chip" if="${heroBadge != ''}">
+				<span sclass="mlh-dot"/>
+				<label value="${heroBadge}"/>
+			</div>
+			<label sclass="mlh-title" value="${heroTitle}" if="${heroTitle != ''}"/>
+			<label sclass="mlh-lead" value="${heroText}" if="${heroText != ''}"/>
+			<div sclass="mlh-cards" if="${showCards}">
+				<div sclass="mlh-card" if="${card1Title != '' || card1Text != ''}">
+					<span sclass="z-icon-book mlh-card-icon"/>
+					<label sclass="mlh-card-title" value="${card1Title}"/>
+					<label sclass="mlh-card-text" value="${card1Text}"/>
+				</div>
+				<div sclass="mlh-card" if="${card2Title != '' || card2Text != ''}">
+					<span sclass="z-icon-shopping-cart mlh-card-icon"/>
+					<label sclass="mlh-card-title" value="${card2Title}"/>
+					<label sclass="mlh-card-text" value="${card2Text}"/>
+				</div>
+				<div sclass="mlh-card" if="${card3Title != '' || card3Text != ''}">
+					<span sclass="z-icon-cubes mlh-card-icon"/>
+					<label sclass="mlh-card-title" value="${card3Title}"/>
+					<label sclass="mlh-card-text" value="${card3Text}"/>
+				</div>
+			</div>
+		</div>
+
+		<loginInfo/>
+	</div>
+
+	<div sclass="mlh-footer">
+		<label value="${versionText}"/>
+		<a href="https://www.idempiere.org" target="_blank" label="idempiere.org"/>
+	</div>
+</div>
+</zk>
