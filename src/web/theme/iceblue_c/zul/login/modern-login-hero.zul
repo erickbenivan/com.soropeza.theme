@@ -6,7 +6,10 @@
     SOP_LoginHeroName, SOP_LoginHeroSubtitle, SOP_LoginHeroBadge, SOP_LoginHeroTitle,
     SOP_LoginHeroText, SOP_LoginHeroCard1Title, SOP_LoginHeroCard1Text (and Card2, Card3).
   A message whose text is "-" hides that element. Missing messages fall back to the
-  defaults below (Spanish or English, after the browser language).
+  defaults below (Spanish or English).
+
+  The language is the one selected in the login card (browser language, else the System tenant
+  language, else the remembered user's preference). The panel is rendered again when it changes.
 
   Texts and SysConfig are read straight from the DB on each load, so edits show up without a cache reset.
 
@@ -22,13 +25,119 @@
 	import java.sql.ResultSet;
 	import java.util.HashMap;
 	import org.compiere.Adempiere;
+	import org.compiere.model.MClient;
 	import org.compiere.util.DB;
+	import org.compiere.util.Env;
 	import org.compiere.util.Language;
 	import org.adempiere.webui.theme.ThemeManager;
 	import org.zkoss.util.Locales;
+	import org.zkoss.zk.ui.Component;
+	import org.zkoss.zk.ui.Page;
+	import org.zkoss.zk.ui.event.Event;
+	import org.zkoss.zk.ui.event.EventListener;
+	import org.zkoss.zk.ui.event.Events;
+	import org.zkoss.zul.Combobox;
+	import org.zkoss.zul.Include;
 
-	es = "es".equals(Locales.getCurrent().getLanguage());
-	adLanguage = Language.getAD_Language(Locales.getCurrent());
+	// The language is the one selected in the login card's language box. That box doesn't exist yet when
+	// this panel is first rendered, so the panel starts with the closest system language to the session
+	// locale and checks the box from a posted event, rendering again if they differ.
+	Component sopFind(Component c, String id) {
+		if (id.equals(c.getId()))
+			return c;
+		for (Object child : c.getChildren()) {
+			Component found = sopFind((Component) child, id);
+			if (found != null)
+				return found;
+		}
+		return null;
+	}
+	Component sopFindInPage(Page pg, String id) {
+		for (Object root : pg.getRoots()) {
+			Component found = sopFind((Component) root, id);
+			if (found != null)
+				return found;
+		}
+		return null;
+	}
+	String sopSelectedLanguage(Page pg) {
+		Component lst = sopFindInPage(pg, "lstLanguage");
+		if (lst instanceof Combobox && ((Combobox) lst).getSelectedItem() != null) {
+			Object value = ((Combobox) lst).getSelectedItem().getValue();
+			if (value != null)
+				return value.toString();
+		}
+		return null;
+	}
+	// Same choice as the login card: exact system language, else one of the same language, else the System tenant's
+	String sopResolveLanguage(String wanted) {
+		String found = null;
+		try {
+			String prefix = wanted.length() >= 2 ? wanted.substring(0, 2) : wanted;
+			found = DB.getSQLValueStringEx(null, "SELECT AD_Language FROM AD_Language"
+				+ " WHERE IsActive='Y' AND (IsSystemLanguage='Y' OR IsBaseLanguage='Y') AND (AD_Language=? OR AD_Language LIKE ?)"
+				+ " ORDER BY CASE WHEN AD_Language=? THEN 0 ELSE 1 END, AD_Language",
+				new Object[] { wanted, prefix + "%", wanted }); // BeanShell has no varargs
+			if (found == null)
+				found = MClient.get(Env.getCtx(), 0).getAD_Language();
+		} catch (Exception e) {
+			// keep the locale
+		}
+		return found == null ? wanted : found;
+	}
+
+	adLanguage = sopSelectedLanguage(page);
+	if (adLanguage == null)
+		adLanguage = sopResolveLanguage(Language.getAD_Language(Locales.getCurrent()));
+	es = adLanguage.startsWith("es");
+
+	sopHero = sopFindInPage(page, "sopHeroInclude");
+	if (sopHero != null) {
+		sopHero.setAttribute("sopHeroLanguage", adLanguage);
+		if (sopHero.getAttribute("sopHeroInit") == null) {
+			sopHero.setAttribute("sopHeroInit", Boolean.TRUE);
+			// Render again when the selected language changes: once the card exists, when a language is
+			// picked, and when a remembered user's preference is applied (onUserToken). These handlers are
+			// added after the login panel's own, so they see its choice.
+			EventListener sopRefresh = new EventListener() {
+				public void onEvent(Event event) {
+					Page pg = event.getTarget().getPage();
+					if (pg == null)
+						return;
+					Component inc = sopFindInPage(pg, "sopHeroInclude");
+					Component lst = sopFindInPage(pg, "lstLanguage");
+					if (inc == null)
+						return;
+					if (lst == null) {
+						Integer tries = (Integer) inc.getAttribute("sopHeroTries");
+						int n = tries == null ? 0 : tries.intValue();
+						if (n < 5) {
+							inc.setAttribute("sopHeroTries", Integer.valueOf(n + 1));
+							Events.postEvent("onSopHeroInit", inc, null);
+						}
+						return;
+					}
+					EventListener listener = (EventListener) inc.getAttribute("sopHeroRefresh");
+					if (listener != null && lst.getAttribute("sopHeroListener") == null) {
+						lst.setAttribute("sopHeroListener", Boolean.TRUE);
+						lst.addEventListener(Events.ON_SELECT, listener);
+						Component user = sopFindInPage(pg, "txtUserId");
+						if (user != null)
+							user.addEventListener("onUserToken", listener);
+					}
+					String now = sopSelectedLanguage(pg);
+					if (now != null && !now.equals(inc.getAttribute("sopHeroLanguage"))) {
+						String src = ((Include) inc).getSrc();
+						((Include) inc).setSrc(null);
+						((Include) inc).setSrc(src);
+					}
+				}
+			};
+			sopHero.setAttribute("sopHeroRefresh", sopRefresh);
+			sopHero.addEventListener("onSopHeroInit", sopRefresh);
+			Events.postEvent("onSopHeroInit", sopHero, null);
+		}
+	}
 
 	// Read the texts and settings straight from the DB: the Msg and MSysConfig caches would hide
 	// changes until a cache reset, and missing keys would log "NOT found" on every login page load.

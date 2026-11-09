@@ -1,3 +1,5 @@
+<%@ taglib uri="http://www.zkoss.org/dsp/web/core" prefix="c" %>
+<%@ taglib uri="http://www.idempiere.org/dsp/web/util" prefix="u" %>
 <%--
   Soropeza Theme for iDempiere (com.soropeza.theme)
 
@@ -63,6 +65,22 @@
 	--sop-radius: 6px;
 	--sop-radius-lg: 10px;
 }
+
+<%-- Optional accent from SysConfig SOP_THEME_ACCENT_COLOR (System tenant, set from the Theme
+     Configuration form). The tuned palette above stays as is unless the value is a plain hex
+     color; the other accent shades are derived from it. --%>
+<c:set var="sopAccent" value="${c:trim(u:sysConfig('SOP_THEME_ACCENT_COLOR', ''))}"/>
+<c:if test="${c:startsWith(sopAccent, '#') and (c:length(sopAccent) == 7 or c:length(sopAccent) == 4) and c:indexOf(sopAccent, ';') < 0 and c:indexOf(sopAccent, '}') < 0}">
+:root {
+	--sop-accent: ${sopAccent};
+	--sop-accent-hover: color-mix(in srgb, ${sopAccent} 88%, #000000);
+	--sop-accent-active: color-mix(in srgb, ${sopAccent} 74%, #000000);
+	--sop-accent-text: color-mix(in srgb, ${sopAccent} 88%, #000000);
+	--sop-accent-soft: color-mix(in srgb, ${sopAccent} 8%, #ffffff);
+	--sop-accent-selected: color-mix(in srgb, ${sopAccent} 16%, #ffffff);
+	--sop-focus-ring: 0 0 0 3px color-mix(in srgb, ${sopAccent} 20%, transparent);
+}
+</c:if>
 
 <%-- ===================================================================== --%>
 <%-- 2. Variable mapping                                                    --%>
@@ -1988,5 +2006,359 @@ html.sop-compact .adwindow-form.form-label-above-input .z-checkbox {
 	}
 	.desktop-user-panel a.link.z-toolbarbutton {
 		padding: 4px 7px;
+	}
+}
+
+<%-- ===================================================================== --%>
+<%-- Theme Configuration form (com.soropeza.theme.form.ThemeConfigForm)     --%>
+<%-- ===================================================================== --%>
+.sop-cfg-root {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	background: var(--sop-bg);
+	color: var(--sop-text);
+}
+.sop-cfg-header {
+	padding: 16px 20px 12px;
+}
+.sop-cfg-title {
+	display: block;
+	font-size: 18px;
+	font-weight: 600;
+}
+.sop-cfg-subtitle {
+	display: block;
+	margin-top: 2px;
+	color: var(--sop-text-muted);
+}
+.sop-cfg-tabbox.z-tabbox {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	background: transparent;
+	border: none;
+}
+.sop-cfg-tabbox > .z-tabs {
+	padding: 0 20px;
+	background: transparent;
+}
+.sop-cfg-tabbox > .z-tabpanels {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+	background: transparent;
+	border: none;
+}
+.sop-cfg-panel.z-tabpanel {
+	padding: 16px 20px 24px;
+	background: transparent;
+	border: none;
+}
+.sop-cfg-content {
+	max-width: 1080px;
+}
+.sop-cfg-content > .z-vlayout-inner {
+	padding-bottom: 14px;
+}
+.sop-cfg-section {
+	background: var(--sop-surface);
+	border: 1px solid var(--sop-border);
+	border-radius: var(--sop-radius-lg);
+	box-shadow: var(--sop-shadow-sm);
+	padding: 16px 18px;
+}
+.sop-cfg-section-title {
+	display: block;
+	font-size: 14px;
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+.sop-cfg-section-intro {
+	display: block;
+	color: var(--sop-text-muted);
+	line-height: 1.5;
+	margin-bottom: 8px;
+}
+.sop-cfg-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 24px;
+	padding: 12px 0;
+	border-top: 1px solid var(--sop-border);
+}
+.sop-cfg-section-title + .sop-cfg-row,
+.sop-cfg-section-intro + .sop-cfg-row,
+.sop-cfg-banner + .sop-cfg-row {
+	border-top: none;
+}
+.sop-cfg-row-text {
+	flex: 0 0 42%;
+	min-width: 0;
+}
+.sop-cfg-row-control {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+.sop-cfg-label {
+	display: block;
+	font-weight: 600;
+}
+.sop-cfg-help {
+	display: block;
+	margin-top: 2px;
+	font-size: 12px;
+	line-height: 1.45;
+	color: var(--sop-text-subtle);
+}
+.sop-cfg-key {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 11px;
+}
+.sop-cfg-banner {
+	margin: 4px 0 10px;
+	padding: 10px 12px;
+	border-radius: var(--sop-radius);
+	background: var(--sop-accent-soft);
+	color: var(--sop-text);
+	line-height: 1.45;
+}
+.sop-cfg-banner-warning {
+	background: var(--sop-warning-soft);
+	color: var(--sop-warning);
+}
+.sop-cfg-footer {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 20px;
+	border-top: 1px solid var(--sop-border);
+	background: var(--sop-surface);
+}
+.sop-cfg-status {
+	flex: 1 1 auto;
+	color: var(--sop-text-muted);
+	font-size: 12px;
+}
+.sop-cfg-footer .z-button.sop-cfg-save {
+	background: var(--sop-accent);
+	border-color: var(--sop-accent);
+	color: var(--sop-on-accent);
+	min-width: 96px;
+}
+.sop-cfg-footer .z-button.sop-cfg-save:hover {
+	background: var(--sop-accent-hover);
+	border-color: var(--sop-accent-hover);
+}
+.sop-cfg-footer .z-button.sop-cfg-secondary {
+	background: var(--sop-surface);
+	border: 1px solid var(--sop-border-strong);
+	color: var(--sop-text);
+}
+.sop-cfg-footer .z-button.sop-cfg-secondary:hover {
+	background: var(--sop-surface-3);
+}
+
+<%-- color field --%>
+.sop-cfg-color .z-hlayout-inner {
+	vertical-align: middle;
+}
+.sop-cfg-swatch {
+	width: 28px;
+	height: 28px;
+	border-radius: var(--sop-radius);
+	border: 1px solid var(--sop-border-strong);
+}
+.sop-cfg-hex.z-textbox {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	width: 96px;
+}
+.sop-cfg-invalid.z-textbox {
+	border-color: var(--sop-danger);
+	box-shadow: 0 0 0 3px var(--sop-danger-soft);
+}
+.sop-cfg-presets {
+	display: flex;
+	gap: 6px;
+	padding-left: 4px;
+}
+.sop-cfg-preset {
+	display: inline-block;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	cursor: pointer;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+	transition: transform 0.1s ease;
+}
+.sop-cfg-preset:hover {
+	transform: scale(1.15);
+}
+.sop-cfg-presets-disabled .sop-cfg-preset {
+	cursor: default;
+	opacity: 0.45;
+	transform: none;
+}
+.sop-cfg-contrast {
+	display: block;
+	margin-top: 6px;
+	font-size: 12px;
+	color: var(--sop-success);
+}
+.sop-cfg-contrast-low {
+	color: var(--sop-warning);
+}
+
+<%-- dark mode scopes --%>
+.sop-cfg-scope {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 10px 0;
+	border-top: 1px solid var(--sop-border);
+}
+.sop-cfg-scope-who {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+.sop-cfg-remove.z-toolbarbutton {
+	color: var(--sop-text-subtle);
+}
+.sop-cfg-remove.z-toolbarbutton:hover {
+	color: var(--sop-danger);
+	background: var(--sop-danger-soft);
+}
+.sop-cfg-add {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 8px;
+	padding: 12px;
+	border-radius: var(--sop-radius);
+	background: var(--sop-surface-2);
+}
+.sop-cfg-add .sop-cfg-label {
+	display: inline;
+}
+
+<%-- login: settings + preview --%>
+.sop-cfg-login {
+	display: flex;
+	align-items: flex-start;
+	gap: 20px;
+}
+.sop-cfg-login-settings {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+.sop-cfg-login-settings > .z-vlayout-inner {
+	padding-bottom: 14px;
+}
+.sop-cfg-preview-box {
+	flex: 0 0 300px;
+	position: sticky;
+	top: 0;
+}
+.sop-cfg-preview {
+	--sop-cfg-hero: #1e40af;
+	margin-top: 6px;
+	padding: 22px 20px;
+	min-height: 260px;
+	box-sizing: border-box;
+	border-radius: var(--sop-radius-lg);
+	color: #ffffff;
+	background:
+		radial-gradient(240px 200px at 0% 0%, rgba(34, 211, 238, 0.16), transparent 70%),
+		linear-gradient(135deg,
+			color-mix(in srgb, var(--sop-cfg-hero) 80%, #000) 0%,
+			var(--sop-cfg-hero) 48%,
+			color-mix(in srgb, var(--sop-cfg-hero) 50%, #000) 100%);
+	box-shadow: var(--sop-shadow-md);
+}
+.sop-cfg-preview-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 36px;
+}
+.sop-cfg-preview-logo {
+	max-height: 30px;
+	max-width: 120px;
+}
+.sop-cfg-preview-logo-white {
+	filter: brightness(0) invert(1);
+}
+.sop-cfg-preview-logo-boxed {
+	background: #ffffff;
+	padding: 4px 6px;
+	border-radius: 6px;
+}
+.sop-cfg-preview-name {
+	font-weight: 600;
+	font-size: 14px;
+	color: #ffffff;
+}
+.sop-cfg-preview-title {
+	display: block;
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.25;
+	color: #ffffff;
+}
+.sop-cfg-preview-cards {
+	display: flex;
+	gap: 8px;
+	margin-top: 24px;
+}
+.sop-cfg-preview-card {
+	flex: 1 1 0;
+	height: 44px;
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.10);
+	border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+<%-- login texts grid --%>
+.sop-cfg-texts-row {
+	display: grid;
+	grid-template-columns: minmax(150px, 0.8fr) repeat(var(--sop-cfg-text-cols, 1), minmax(0, 1.4fr)) 56px;
+	gap: 10px;
+	align-items: start;
+	padding: 8px 0;
+	border-top: 1px solid var(--sop-border);
+}
+.sop-cfg-texts-head {
+	border-top: none;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--sop-text-muted);
+}
+.sop-cfg-texts-row > .z-checkbox {
+	justify-self: center;
+	margin-top: 6px;
+}
+.sop-cfg-texts + .z-button {
+	margin-top: 10px;
+}
+
+@media screen and (max-width: 900px) {
+	.sop-cfg-row, .sop-cfg-login {
+		flex-direction: column;
+		gap: 8px;
+	}
+	.sop-cfg-row-text {
+		flex-basis: auto;
+	}
+	.sop-cfg-preview-box {
+		position: static;
+		flex-basis: auto;
+		width: 100%;
+	}
+	.sop-cfg-texts-row {
+		grid-template-columns: 1fr;
 	}
 }

@@ -20,7 +20,7 @@
 		<include src="~./theme/iceblue_c/zul/login/login-right.zul"/>
 	</east>
 	<west sclass="login-west-panel modern-login-hero" size="46%" border="none">
-		<include src="~./theme/iceblue_c/zul/login/modern-login-hero.zul"/>
+		<include id="sopHeroInclude" src="~./theme/iceblue_c/zul/login/modern-login-hero.zul"/>
 	</west>
 	<north sclass="login-north-panel">
 		<include src="~./theme/iceblue_c/zul/login/login-top.zul"/>

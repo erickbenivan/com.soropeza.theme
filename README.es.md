@@ -8,8 +8,11 @@ Fragment OSGi que le da un aspecto moderno al tema por defecto de iDempiere 13 (
 - Dashboard con gadgets en tarjetas, diálogos con sombra suave, login renovado.
 - **Variante oscura** opcional, activable por usuario, rol u organización.
 
-No incluye Java: sobrescribe las variables CSS de ZK 10.3 y de iDempiere desde
+- **Ventana de configuración** con todas las opciones del tema en una sola pantalla.
+
+El estilo sale de sobrescribir las variables CSS de ZK 10.3 y de iDempiere desde
 `iceblue_c/css/fragment/custom.css.dsp`, el punto de extensión que el propio tema carga al final.
+La única clase Java es la de la ventana de configuración: sin activator ni servicios OSGi.
 
 ## Requisitos
 
@@ -21,7 +24,37 @@ iDempiere 13 (ZK 10.3) con el tema por defecto `iceblue_c` (SysConfig `ZK_THEME`
 2. Instalar el jar como cualquier fragment (consola Felix o `plugins/` + `bundles.info`) y **reiniciar** el servidor: los fragments se adjuntan al host `org.adempiere.ui.zk` al arrancar.
 3. Recargar el navegador limpiando la caché (Ctrl+Shift+R).
 
+4. Como System, importar `2pack/2Pack_1.0.0.zip` desde la ventana **Pack In** (un fragment no puede
+   aplicarlo solo al arrancar). Crea el tipo de entidad `SOP`, la ventana **Configuración del tema**, su
+   entrada de menú y los textos del login.
+
 Para desinstalar, quitar el bundle y reiniciar: el tema vuelve a `iceblue_c` original.
+
+## Configuración del tema
+
+Menú **Diccionario de la Aplicación → Configuración del tema** (`Theme Configuration`). Junta en una
+pantalla todo lo que de otro modo se configura registro por registro en SysConfig, Mensaje, Theme
+Customization y Dashboard Content, que siguen siendo donde se guarda:
+
+| Pestaña | Opciones | Nivel |
+|---|---|---|
+| Apariencia | Color de acento (`SOP_THEME_ACCENT_COLOR`) con control de contraste; etiquetas arriba de los campos (`ZK_FIELD_LABEL_ABOVE_INPUT`) | System / empresa |
+| Modo oscuro | Para todos, por rol o por usuario, y por organización | Empresa |
+| Login | Pantalla dividida, panel izquierdo (`APPLICATION_LOGIN_LEFT_PANEL_SHOWN`), color (`SOP_LOGIN_HERO_COLOR`), logo (`ZK_LOGO_LARGE`, `SOP_LOGIN_HERO_LOGO_WHITE`), con vista previa | System |
+| Textos del login | Los 11 textos del panel en cada idioma del sistema, y cuáles se ocultan | System |
+| Dashboard | Los tres gadgets del plugin | Empresa |
+
+Lo que es de System se edita entrando con un rol del client System; desde otra empresa se ve en solo
+lectura. El Pack In da acceso al rol con el que se importa; para los roles de las empresas, ejecutar
+**Role Access Update** o darles acceso a la ventana a mano.
+
+Las secciones que siguen explican cada opción y cómo configurarla a mano, sin la ventana.
+
+## Botones del encabezado
+
+Junto al nombre del usuario aparecen dos botones: tema (claro → oscuro → automático, según el sistema
+operativo) y densidad (normal / compacta). La elección queda en el navegador del usuario
+(`localStorage`), no en la base, y tiene prioridad sobre el modo oscuro configurado por el administrador.
 
 ## Modo oscuro
 
@@ -56,8 +89,8 @@ con un detalle (pestaña **Theme Customization Detail**):
 | `zul/login/login.zul` | `zul/login/modern-login.zul` |
 
 Después ejecutar **Reinicia Cache**: iDempiere guarda en caché que el login no tenía personalización.
-El panel muestra el nombre, el eslogan y la versión reales de iDempiere; los textos salen en español o
-inglés según el idioma del navegador. En pantallas de menos de 1024px se oculta y queda solo la tarjeta.
+El panel muestra el nombre, el eslogan y la versión reales de iDempiere; los textos salen en el idioma
+elegido en la tarjeta de login y cambian con él. En pantallas de menos de 1024px se oculta y queda solo la tarjeta.
 
 ### Personalizar u ocultar el panel
 
@@ -82,8 +115,7 @@ es `-`, ese elemento se oculta.
 Una tarjeta con título y texto en `-` no se muestra; si las tres quedan así, desaparece la fila.
 
 **2Pack:** `2pack/2Pack_1.0.0.zip` crea los 11 mensajes (inglés + traducción `es_CO`) con los textos por
-defecto y el SysConfig `SOP_LOGIN_HERO_COLOR`. Se importa a mano como System desde la ventana **Pack In**
-(el plugin es un fragment y no puede aplicarlo solo al arrancar). Requiere el tipo de entidad `SOP`.
+defecto y el SysConfig `SOP_LOGIN_HERO_COLOR` (ver Instalación).
 Los textos y SysConfig del panel se leen directo de la base en cada carga del login: los cambios se ven al recargar, sin Reinicia Cache.
 
 **Logo y color (SysConfig, client System):**
@@ -122,8 +154,12 @@ Con la disposición por filas del dashboard, Indicadores rinde mejor solo en su 
 
 ## Personalizar el color de acento
 
-Todo el color sale de los tokens `--sop-*` al principio de `custom.css.dsp`. Para otra marca alcanza con
-cambiar `--sop-accent*` (y sus equivalentes en `modern-dark.css.dsp`).
+SysConfig `SOP_THEME_ACCENT_COLOR` (client System) con un color hex, p. ej. `#0F766E`. Los tonos de
+hover, fondo suave, selección y foco se calculan a partir de él, en claro y en oscuro. Vacío o inválido =
+el azul por defecto (`#2563eb`). Se ve al recargar el navegador con Ctrl+Shift+R.
+
+Para retocar más que el acento, todo el color sale de los tokens `--sop-*` al principio de
+`custom.css.dsp` (y sus equivalentes en `modern-dark.css.dsp`).
 
 ## Limitaciones conocidas
 
