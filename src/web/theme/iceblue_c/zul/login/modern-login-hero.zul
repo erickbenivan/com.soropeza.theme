@@ -127,14 +127,24 @@
 					}
 					String now = sopSelectedLanguage(pg);
 					if (now != null && !now.equals(inc.getAttribute("sopHeroLanguage"))) {
+						// Clear now and set the source again in a later request (echo): doing both in the request
+						// that created the include (a remembered language different from the browser's) left it empty
 						String src = ((Include) inc).getSrc();
-						((Include) inc).setSrc(null);
-						((Include) inc).setSrc(src);
+						if (src != null) {
+							((Include) inc).setSrc(null);
+							Events.echoEvent("onSopHeroSrc", inc, src);
+						}
 					}
+				}
+			};
+			EventListener sopSetSrc = new EventListener() {
+				public void onEvent(Event event) {
+					((Include) event.getTarget()).setSrc((String) event.getData());
 				}
 			};
 			sopHero.setAttribute("sopHeroRefresh", sopRefresh);
 			sopHero.addEventListener("onSopHeroInit", sopRefresh);
+			sopHero.addEventListener("onSopHeroSrc", sopSetSrc);
 			Events.postEvent("onSopHeroInit", sopHero, null);
 		}
 	}

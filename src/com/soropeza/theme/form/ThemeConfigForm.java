@@ -1066,7 +1066,7 @@ public class ThemeConfigForm extends ADForm {
 				if (check.isDisabled())
 					continue;
 				Object[] g = ThemeStore.GADGETS[i];
-				store.setGadget(g, check.isChecked(), (String) (es ? g[1] : g[2]), trxName);
+				store.setGadget(g, check.isChecked(), trxName);
 			}
 
 			trx.commit(true);

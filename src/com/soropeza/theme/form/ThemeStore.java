@@ -472,7 +472,12 @@ public class ThemeStore {
 		return id - 1 == clientId ? 1 : 2;
 	}
 
-	public void setGadget(Object[] gadget, boolean on, String name, String trxName) {
+	/**
+	 * Turn one of the plugin gadgets on or off for the tenant. A new Dashboard Content gets its name in
+	 * the base language plus a translation for every system language (Spanish or English), so the title
+	 * follows the language of each session.
+	 */
+	public void setGadget(Object[] gadget, boolean on, String trxName) {
 		String zul = (String) gadget[0];
 		MDashboardContent content = new Query(ctx, MDashboardContent.Table_Name,
 			"ZulFilePath=? AND AD_Client_ID=? AND AD_User_ID IS NULL AND AD_Role_ID IS NULL", trxName)
@@ -484,7 +489,7 @@ public class ThemeStore {
 				return;
 			content = new MDashboardContent(ctx, 0, trxName);
 			content.setAD_Org_ID(0);
-			content.setName(name);
+			content.setName(gadgetName(gadget, Language.getBaseAD_Language()));
 			content.setZulFilePath(zul);
 			content.setColumnNo((Integer) gadget[3]);
 			content.setLine(BigDecimal.valueOf((Integer) gadget[4]));
@@ -493,8 +498,37 @@ public class ThemeStore {
 		} else if (content.isActive() == on) {
 			return;
 		}
+		boolean created = content.get_ID() <= 0;
 		content.setIsActive(on);
 		content.saveEx();
+		if (created)
+			translateGadget(content, gadget, trxName);
+	}
+
+	private static String gadgetName(Object[] gadget, String adLanguage) {
+		return (String) (adLanguage != null && adLanguage.startsWith("es") ? gadget[1] : gadget[2]);
+	}
+
+	/** Name of a new gadget in each system language (insert or update of the _Trl rows) */
+	private void translateGadget(MDashboardContent content, Object[] gadget, String trxName) {
+		String list = DB.getSQLValueStringEx(trxName, "SELECT STRING_AGG(AD_Language, ',') FROM AD_Language"
+			+ " WHERE IsSystemLanguage='Y' AND IsBaseLanguage='N' AND IsActive='Y'");
+		String[] languages = Util.isEmpty(list) ? new String[0] : list.split(",");
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		int userId = Env.getAD_User_ID(ctx);
+		for (String language : languages) {
+			String name = gadgetName(gadget, language);
+			int n = DB.executeUpdateEx("UPDATE PA_DashboardContent_Trl SET Name=?, IsTranslated='Y', Updated=?, UpdatedBy=?"
+				+ " WHERE PA_DashboardContent_ID=? AND AD_Language=?",
+				new Object[] { name, now, userId, content.getPA_DashboardContent_ID(), language }, trxName);
+			if (n == 0) {
+				DB.executeUpdateEx("INSERT INTO PA_DashboardContent_Trl (PA_DashboardContent_ID, AD_Language, AD_Client_ID,"
+					+ " AD_Org_ID, IsActive, Created, CreatedBy, Updated, UpdatedBy, Name, IsTranslated, PA_DashboardContent_Trl_UU)"
+					+ " VALUES (?,?,?,0,'Y',?,?,?,?,?,'Y',?)",
+					new Object[] { content.getPA_DashboardContent_ID(), language, content.getAD_Client_ID(), now, userId,
+						now, userId, name, java.util.UUID.randomUUID().toString() }, trxName);
+			}
+		}
 	}
 
 	/* ------------------------------------------------------------------ */

@@ -1,5 +1,7 @@
 # Soropeza Theme for iDempiere
 
+*[Read in English](README.md)*
+
 Fragment OSGi que le da un aspecto moderno al tema por defecto de iDempiere 13 (`iceblue_c`), sin reemplazarlo:
 
 - Paleta neutra con un solo color de acento, bordes de 1px y esquinas redondeadas.
@@ -7,12 +9,21 @@ Fragment OSGi que le da un aspecto moderno al tema por defecto de iDempiere 13 (
 - Grillas más limpias, campos con anillo de foco (sin fondo amarillo), grupos de campos como títulos de sección.
 - Dashboard con gadgets en tarjetas, diálogos con sombra suave, login renovado.
 - **Variante oscura** opcional, activable por usuario, rol u organización.
+- **Ventana de configuración** con todas las opciones del tema en una sola pantalla, con ocho estilos de
+  color de ejemplo.
 
-- **Ventana de configuración** con todas las opciones del tema en una sola pantalla.
+![Dashboard](docs/images/dashboard-light.jpg)
+
+| Login en pantalla dividida | Modo oscuro |
+|---|---|
+| ![Login](docs/images/login.jpg) | ![Modo oscuro](docs/images/dashboard-dark.jpg) |
+| **Ventana de datos, etiquetas arriba** | **Configuración del tema: estilos de ejemplo** |
+| ![Ventana de datos](docs/images/window.jpg) | ![Configuración del tema](docs/images/config-styles.jpg) |
 
 El estilo sale de sobrescribir las variables CSS de ZK 10.3 y de iDempiere desde
 `iceblue_c/css/fragment/custom.css.dsp`, el punto de extensión que el propio tema carga al final.
-La única clase Java es la de la ventana de configuración: sin activator ni servicios OSGi.
+Las únicas clases Java son las de la ventana de configuración y la carga del gadget Desempeño: sin
+activator ni servicios OSGi.
 
 ## Requisitos
 
@@ -209,6 +220,11 @@ Para retocar más que el acento, todo el color sale de los tokens `--sop-*` al p
 
 - Los colores que algunas formas fijan inline desde Java pueden quedar claros en modo oscuro; los más comunes están parcheados.
 - Si otro plugin ya aporta `iceblue_c/css/fragment/custom.css.dsp`, solo uno de los dos se va a cargar.
+- Los nombres de las metas del gadget Desempeño salen tal como están guardados (`PA_Goal` no es traducible en iDempiere).
+
+## Cambios
+
+Ver [CHANGELOG.md](CHANGELOG.md).
 
 ## Licencia
 
