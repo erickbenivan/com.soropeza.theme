@@ -38,7 +38,7 @@ Customization y Dashboard Content, que siguen siendo donde se guarda:
 
 | Pestaña | Opciones | Nivel |
 |---|---|---|
-| Apariencia | Color de acento (`SOP_THEME_ACCENT_COLOR`) con control de contraste; etiquetas arriba de los campos (`ZK_FIELD_LABEL_ABOVE_INPUT`) | System / empresa |
+| Apariencia | Estilos de ejemplo (acento + color del login en un clic); color de acento (`SOP_THEME_ACCENT_COLOR`) con control de contraste; etiquetas arriba de los campos (`ZK_FIELD_LABEL_ABOVE_INPUT`); tamaño del texto de las etiquetas (`SOP_THEME_LABEL_FONT_SIZE`) | System / empresa |
 | Modo oscuro | Para todos, por rol o por usuario, y por organización | Empresa |
 | Login | Pantalla dividida, panel izquierdo (`APPLICATION_LOGIN_LEFT_PANEL_SHOWN`), color (`SOP_LOGIN_HERO_COLOR`), logo (`ZK_LOGO_LARGE`, `SOP_LOGIN_HERO_LOGO_WHITE`), con vista previa | System |
 | Textos del login | Los 11 textos del panel en cada idioma del sistema, y cuáles se ocultan | System |
@@ -188,6 +188,13 @@ CREATE INDEX sop_payment_pending ON c_payment (updated) WHERE docstatus IN ('DR'
 Los índices parciales de Pendientes solo sirven mientras la lista de estados coincida con la del gadget.
 Lo que sigue siendo lento con mucho volumen es del core: el gadget **Activities** cuenta los documentos sin
 procesar sobre `RV_Unprocessed` (~0,7 s) en cada carga.
+
+## Tamaño de las etiquetas de los campos
+
+SysConfig `SOP_THEME_LABEL_FONT_SIZE` (client System): tamaño en px del texto de las etiquetas de los
+campos en las ventanas de datos, con las etiquetas al lado o arriba del campo, y del texto de los
+checkbox. Valores aceptados: 11 a 16; vacío o cualquier otro valor = el del tema (12px arriba del campo,
+13px al lado). Se ve al recargar el navegador con Ctrl+Shift+R.
 
 ## Personalizar el color de acento
 

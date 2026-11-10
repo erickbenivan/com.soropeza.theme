@@ -97,6 +97,8 @@ public class ThemeConfigForm extends ADForm {
 	private ColorField accentField;
 	private Label accentContrast;
 	private Checkbox labelAboveInput;
+	private Listbox labelSize;
+	private Label labelSample;
 
 	/* Dark mode */
 	private List<ThemeScope> scopes;
@@ -351,6 +353,35 @@ public class ThemeConfigForm extends ADForm {
 				+ "room between rows. Applies to this tenant" + (store.isSystem() ? " (from System: default for all)" : "")
 				+ ", on the next window opened."),
 			labelAboveInput);
+
+		String[][] sizes = new String[ThemeStore.LABEL_FONT_SIZES.length + 1][];
+		sizes[0] = new String[] { "", t("Por defecto (12px arriba del campo, 13px al lado)",
+			"Default (12px above the field, 13px beside it)") };
+		for (int i = 0; i < ThemeStore.LABEL_FONT_SIZES.length; i++)
+			sizes[i + 1] = new String[] { ThemeStore.LABEL_FONT_SIZES[i], ThemeStore.LABEL_FONT_SIZES[i] + " px" };
+		String currentSize = store.getSysConfig(ThemeStore.LABEL_FONT_SIZE, 0);
+		labelSize = select(sizes, currentSize == null ? "" : currentSize.trim());
+		labelSize.setDisabled(!store.isSystem());
+		labelSize.addEventListener(Events.ON_SELECT, e -> refreshLabelSample());
+		Vlayout sizeBox = new Vlayout();
+		sizeBox.appendChild(labelSize);
+		Div sample = new Div();
+		sample.setSclass("sop-cfg-label-sample");
+		labelSample = new Label(t("Socio del negocio", "Business partner"));
+		labelSample.setSclass("sop-cfg-label-sample-text");
+		sample.appendChild(labelSample);
+		Div sampleInput = new Div();
+		sampleInput.setSclass("sop-cfg-label-sample-input");
+		sampleInput.appendChild(new Label("Patio Fun Inc."));
+		sample.appendChild(sampleInput);
+		sizeBox.appendChild(sample);
+		setting(windows, "SOP_THEME_LABEL_FONT_SIZE",
+			t("Tamaño del texto de las etiquetas de todos los campos, en las ventanas de datos. Es del client System "
+				+ "(vale para todas las empresas) y se ve al recargar el navegador (Ctrl+Shift+R).",
+				"Font size of every field label in data windows. Belongs to the System tenant (applies to every "
+				+ "tenant) and shows after a browser reload (Ctrl+Shift+R)."),
+			sizeBox);
+		refreshLabelSample();
 		content.appendChild(windows);
 
 		Div header = section(t("Botones del encabezado", "Header buttons"),
@@ -435,6 +466,11 @@ public class ThemeConfigForm extends ADForm {
 			card.setSclass("sop-cfg-style" + (current ? " sop-cfg-style-selected" : "")
 				+ (store.isSystem() ? "" : " sop-cfg-style-disabled"));
 		}
+	}
+
+	private void refreshLabelSample() {
+		String size = selected(labelSize);
+		labelSample.setStyle("font-size: " + (size.isEmpty() ? "12" : size) + "px;");
 	}
 
 	private void refreshContrast() {
@@ -983,6 +1019,8 @@ public class ThemeConfigForm extends ADForm {
 			if (system) {
 				store.setSysConfig(ThemeStore.ACCENT_COLOR, accentField.getValue(),
 					"Soropeza Theme: accent color (hex #RGB or #RRGGBB, empty = default blue)", "S", trxName);
+				store.setSysConfig(ThemeStore.LABEL_FONT_SIZE, selected(labelSize),
+					"Soropeza Theme: font size in px of the field labels (11-16, empty = theme default)", "S", trxName);
 				store.setSysConfig(ThemeStore.HERO_COLOR, heroColor.getValue(),
 					"Soropeza Theme: base color of the login brand panel (hex #RGB or #RRGGBB)", "S", trxName);
 				store.setSysConfig(ThemeStore.HERO_LOGO_WHITE, selected(logoWhite),

@@ -82,6 +82,11 @@
 }
 </c:if>
 
+<%-- Optional field label size from SysConfig SOP_THEME_LABEL_FONT_SIZE (System tenant): only the
+     whitelisted values reach the CSS. The rules that use it are at the end of section 5. --%>
+<c:set var="sopLabelSize" value="${c:trim(u:sysConfig('SOP_THEME_LABEL_FONT_SIZE', ''))}"/>
+<c:set var="sopLabelSizeOk" value="${sopLabelSize == '11' or sopLabelSize == '12' or sopLabelSize == '13' or sopLabelSize == '14' or sopLabelSize == '15' or sopLabelSize == '16'}"/>
+
 <%-- ===================================================================== --%>
 <%-- 2. Variable mapping                                                    --%>
 <%-- ===================================================================== --%>
@@ -1797,9 +1802,10 @@ body .pa-hrefNode {
 .adwindow-form.form-label-above-input td.form-label-above-input div.form-label {
 	margin-bottom: 4px;
 }
+<%-- iceblue_c forces these labels to "smaller !important" (10.8px) --%>
 .adwindow-form.form-label-above-input td.form-label-above-input div.form-label > span.z-label {
 	color: var(--sop-text-muted);
-	font-size: 12px;
+	font-size: 12px !important;
 	font-weight: 500;
 }
 .adwindow-form.form-label-above-input .editor-button, .adwindow-form.form-label-above-input .z-combobox-button,
@@ -1820,6 +1826,17 @@ body .pa-hrefNode {
 .adwindow-form .z-checkbox-content {
 	line-height: 1.35;
 }
+<%-- configured label size: labels beside or above the input, and the text of checkbox fields.
+     !important: iceblue_c forces the labels above the input to "smaller !important", and its
+     screen-size media rules ([class*="z-"]) outweigh a plain class selector --%>
+<c:if test="${sopLabelSizeOk}">
+.adwindow-form .field-label.z-label,
+.adwindow-form .form-label .z-label,
+.adwindow-form.form-label-above-input td.form-label-above-input div.form-label > span.z-label,
+.adwindow-form .z-checkbox-content {
+	font-size: ${sopLabelSize}px !important;
+}
+</c:if>
 
 <%-- 2. field groups (AD_FieldGroup) as card headers --%>
 .adwindow-form tr:has(+ tr.z-group) > td {
@@ -2200,6 +2217,24 @@ html.sop-compact .adwindow-form.form-label-above-input .z-checkbox {
 	opacity: 0.45;
 	transform: none;
 }
+/* Label size sample */
+.sop-cfg-label-sample {
+	margin-top: 10px;
+	max-width: 260px;
+}
+.sop-cfg-label-sample-text.z-label {
+	display: block;
+	margin-bottom: 4px;
+	color: var(--sop-text-muted);
+	font-weight: 500;
+}
+.sop-cfg-label-sample-input {
+	padding: 5px 10px;
+	border: 1px solid var(--sop-border-strong);
+	border-radius: var(--sop-radius);
+	background: var(--sop-surface);
+}
+
 /* Sample styles gallery */
 .sop-cfg-styles {
 	display: grid;

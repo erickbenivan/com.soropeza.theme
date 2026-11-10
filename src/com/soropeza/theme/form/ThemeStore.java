@@ -43,6 +43,9 @@ public class ThemeStore {
 
 	/* SysConfig, System tenant */
 	public static final String ACCENT_COLOR = "SOP_THEME_ACCENT_COLOR";
+	/** Font size in px of the field labels of data windows; the stylesheet only accepts LABEL_FONT_SIZES */
+	public static final String LABEL_FONT_SIZE = "SOP_THEME_LABEL_FONT_SIZE";
+	public static final String[] LABEL_FONT_SIZES = { "11", "12", "13", "14", "15", "16" };
 	public static final String HERO_COLOR = "SOP_LOGIN_HERO_COLOR";
 	public static final String HERO_LOGO_WHITE = "SOP_LOGIN_HERO_LOGO_WHITE";
 	public static final String LOGO_LARGE = MSysConfig.ZK_LOGO_LARGE;
