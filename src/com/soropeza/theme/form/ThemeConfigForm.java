@@ -74,8 +74,24 @@ public class ThemeConfigForm extends ADForm {
 		"#2563eb", "#0f766e", "#16a34a", "#7c3aed", "#db2777", "#dc2626", "#ea580c", "#475569"
 	};
 
+	/**
+	 * Sample styles: Spanish name, English name, Spanish hint, English hint, accent color, login hero color.
+	 * Every accent keeps white button text at WCAG AA (4.5:1 or more).
+	 */
+	private static final String[][] STYLES = {
+		{ "Océano", "Ocean", "El azul de siempre: sobrio y neutro.", "The classic blue: sober and neutral.", "#2563eb", "#1e40af" },
+		{ "Esmeralda", "Emerald", "Fresco: salud, servicios, agro.", "Fresh: health, services, agriculture.", "#047857", "#064e3b" },
+		{ "Bosque", "Forest", "Natural: alimentos, campo, sostenibilidad.", "Natural: food, farming, sustainability.", "#15803d", "#14532d" },
+		{ "Petróleo", "Teal", "Técnico: logística, industria, energía.", "Technical: logistics, industry, energy.", "#0e7490", "#164e63" },
+		{ "Violeta", "Violet", "Moderno: tecnología, educación, diseño.", "Modern: technology, education, design.", "#6d28d9", "#4c1d95" },
+		{ "Frambuesa", "Raspberry", "Cálido: moda, retail, cosmética.", "Warm: fashion, retail, cosmetics.", "#be185d", "#831843" },
+		{ "Terracota", "Terracotta", "Enérgico: construcción, restaurantes.", "Energetic: construction, restaurants.", "#c2410c", "#7c2d12" },
+		{ "Grafito", "Graphite", "Corporativo: finanzas, legal, consultoría.", "Corporate: finance, legal, consulting.", "#334155", "#0f172a" },
+	};
+
 	private boolean es;
 	private ThemeStore store;
+	private final List<Div> styleCards = new ArrayList<Div>();
 
 	/* Appearance */
 	private ColorField accentField;
@@ -136,6 +152,7 @@ public class ThemeConfigForm extends ADForm {
 		textFields.clear();
 		textVisible.clear();
 		gadgetChecks.clear();
+		styleCards.clear();
 
 		Div root = new Div();
 		root.setSclass("sop-cfg-root");
@@ -192,6 +209,7 @@ public class ThemeConfigForm extends ADForm {
 		root.appendChild(footer);
 
 		refreshPreview();
+		refreshStyleCards();
 	}
 
 	private void addTab(Tabs tabs, Tabpanels panels, String label, Component content) {
@@ -284,6 +302,18 @@ public class ThemeConfigForm extends ADForm {
 		Vlayout content = new Vlayout();
 		content.setSclass("sop-cfg-content");
 
+		Div styles = section(t("Estilos de ejemplo", "Sample styles"),
+			t("Combinaciones listas de color de acento y color del login. Un clic llena los dos campos (este y el de "
+				+ "la pestaña Login); nada cambia hasta pulsar Guardar.",
+				"Ready-made pairs of accent color and login color. One click fills both fields (this one and the one "
+				+ "in the Login tab); nothing changes until you press Save."));
+		Div gallery = new Div();
+		gallery.setSclass("sop-cfg-styles");
+		for (String[] style : STYLES)
+			gallery.appendChild(styleCard(style));
+		styles.appendChild(gallery);
+		content.appendChild(styles);
+
 		Div colors = section(t("Color de acento", "Accent color"),
 			t("El color de botones, enlaces, pestañas activas, foco y selección, en claro y en oscuro. "
 				+ "Los tonos de hover, fondo suave y selección se calculan a partir de él.",
@@ -298,7 +328,10 @@ public class ThemeConfigForm extends ADForm {
 		Vlayout accentBox = new Vlayout();
 		accentBox.appendChild(accentField);
 		accentBox.appendChild(accentContrast);
-		accentField.setOnChange(this::refreshContrast);
+		accentField.setOnChange(() -> {
+			refreshContrast();
+			refreshStyleCards();
+		});
 		setting(colors, "SOP_THEME_ACCENT_COLOR",
 			t("Vacío = azul por defecto (" + ThemeStore.DEFAULT_ACCENT + "). Se ve al recargar el navegador (Ctrl+Shift+R).",
 				"Empty = default blue (" + ThemeStore.DEFAULT_ACCENT + "). Shows after a browser reload (Ctrl+Shift+R)."),
@@ -329,6 +362,79 @@ public class ThemeConfigForm extends ADForm {
 				+ "dark mode configured here."));
 		content.appendChild(header);
 		return content;
+	}
+
+	/** A clickable card with a small drawing of the login panel and a window in the style colors */
+	private Div styleCard(String[] style) {
+		String accent = style[4];
+		String hero = style[5];
+		Div card = new Div();
+		card.setSclass("sop-cfg-style");
+		card.setAttribute("accent", accent);
+		card.setAttribute("hero", hero);
+		card.setTooltiptext(t("Acento ", "Accent ") + accent + " · Login " + hero);
+
+		Div mock = new Div();
+		mock.setSclass("sop-cfg-style-mock");
+		mock.setStyle("--sop-cfg-hero: " + hero + "; --sop-cfg-accent: " + accent + ";");
+		Div heroPart = new Div();
+		heroPart.setSclass("sop-cfg-style-hero");
+		mock.appendChild(heroPart);
+		Div window = new Div();
+		window.setSclass("sop-cfg-style-window");
+		Span tab = new Span();
+		tab.setSclass("sop-cfg-style-tab");
+		window.appendChild(tab);
+		for (int i = 0; i < 2; i++) {
+			Span line = new Span();
+			line.setSclass("sop-cfg-style-line");
+			window.appendChild(line);
+		}
+		Span button = new Span();
+		button.setSclass("sop-cfg-style-button");
+		window.appendChild(button);
+		mock.appendChild(window);
+		card.appendChild(mock);
+
+		Label name = new Label(t(style[0], style[1]));
+		name.setSclass("sop-cfg-style-name");
+		card.appendChild(name);
+		Label hint = new Label(t(style[2], style[3]));
+		hint.setSclass("sop-cfg-style-hint");
+		card.appendChild(hint);
+
+		card.addEventListener(Events.ON_CLICK, e -> applyStyle(style));
+		styleCards.add(card);
+		return card;
+	}
+
+	private void applyStyle(String[] style) {
+		if (!store.isSystem()) {
+			status.setValue(t("Los colores son del client System: abrir esta forma con un rol de System para cambiarlos.",
+				"Colors belong to the System tenant: open this form with a System role to change them."));
+			return;
+		}
+		accentField.setValue(style[4]);
+		heroColor.setValue(style[5]);
+		refreshContrast();
+		refreshPreview();
+		refreshStyleCards();
+		status.setValue(t("Estilo \"" + style[0] + "\" aplicado. Pulsar Guardar y recargar el navegador (Ctrl+Shift+R) para verlo.",
+			"Style \"" + style[1] + "\" applied. Press Save and reload the browser (Ctrl+Shift+R) to see it."));
+	}
+
+	/** Marks the card whose colors match the current fields */
+	private void refreshStyleCards() {
+		if (accentField == null || heroColor == null)
+			return;
+		String accent = accentField.getEffectiveValue();
+		String hero = heroColor.getEffectiveValue();
+		for (Div card : styleCards) {
+			boolean current = accent.equalsIgnoreCase((String) card.getAttribute("accent"))
+				&& hero.equalsIgnoreCase((String) card.getAttribute("hero"));
+			card.setSclass("sop-cfg-style" + (current ? " sop-cfg-style-selected" : "")
+				+ (store.isSystem() ? "" : " sop-cfg-style-disabled"));
+		}
 	}
 
 	private void refreshContrast() {
@@ -584,7 +690,10 @@ public class ThemeConfigForm extends ADForm {
 		Div brand = section(t("Marca", "Brand"), null);
 		heroColor = new ColorField(store.getSysConfig(ThemeStore.HERO_COLOR, 0), ThemeStore.DEFAULT_HERO_COLOR);
 		heroColor.setDisabled(ro);
-		heroColor.setOnChange(this::refreshPreview);
+		heroColor.setOnChange(() -> {
+			refreshPreview();
+			refreshStyleCards();
+		});
 		setting(brand, "SOP_LOGIN_HERO_COLOR",
 			t("Color base del panel. El botón de la tarjeta de login usa el mismo color.",
 				"Base color of the panel. The login card button uses the same color."),
@@ -997,6 +1106,12 @@ public class ThemeConfigForm extends ADForm {
 			text.setDisabled(disabled);
 			reset.setDisabled(disabled);
 			presets.setSclass(disabled ? "sop-cfg-presets sop-cfg-presets-disabled" : "sop-cfg-presets");
+		}
+
+		/** Sets the value without firing the change callback */
+		void setValue(String value) {
+			text.setValue(value == null ? "" : value);
+			paint();
 		}
 
 		/** @return the typed value, "" for the default */

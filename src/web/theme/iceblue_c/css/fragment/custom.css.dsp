@@ -2200,6 +2200,98 @@ html.sop-compact .adwindow-form.form-label-above-input .z-checkbox {
 	opacity: 0.45;
 	transform: none;
 }
+/* Sample styles gallery */
+.sop-cfg-styles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+	gap: 12px;
+	margin-top: 12px;
+}
+.sop-cfg-style {
+	padding: 8px 8px 10px;
+	border: 1px solid var(--sop-border);
+	border-radius: var(--sop-radius-lg);
+	background: var(--sop-surface);
+	cursor: pointer;
+	transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+}
+.sop-cfg-style:hover {
+	border-color: var(--sop-border-strong);
+	box-shadow: var(--sop-shadow-md);
+	transform: translateY(-1px);
+}
+.sop-cfg-style-selected,
+.sop-cfg-style-selected:hover {
+	border-color: var(--sop-accent);
+	box-shadow: 0 0 0 2px var(--sop-accent-soft);
+}
+.sop-cfg-style-disabled {
+	cursor: default;
+	opacity: 0.6;
+}
+.sop-cfg-style-disabled:hover {
+	box-shadow: none;
+	transform: none;
+}
+.sop-cfg-style-mock {
+	display: flex;
+	height: 72px;
+	overflow: hidden;
+	border-radius: var(--sop-radius);
+	border: 1px solid var(--sop-border);
+}
+.sop-cfg-style-hero {
+	flex: 0 0 38%;
+	background:
+		radial-gradient(60px 50px at 0% 0%, rgba(34, 211, 238, 0.18), transparent 70%),
+		linear-gradient(135deg, color-mix(in srgb, var(--sop-cfg-hero) 80%, #000) 0%, var(--sop-cfg-hero) 55%,
+			color-mix(in srgb, var(--sop-cfg-hero) 70%, #fff) 100%);
+}
+.sop-cfg-style-window {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 8px 10px;
+	background: var(--sop-surface-2);
+}
+.sop-cfg-style-tab {
+	display: block;
+	width: 42%;
+	height: 4px;
+	border-radius: 2px;
+	background: var(--sop-cfg-accent);
+}
+.sop-cfg-style-line {
+	display: block;
+	height: 8px;
+	border-radius: 3px;
+	background: var(--sop-surface);
+	border: 1px solid var(--sop-border);
+}
+.sop-cfg-style-button {
+	display: block;
+	align-self: flex-end;
+	width: 40%;
+	height: 12px;
+	margin-top: auto;
+	border-radius: 4px;
+	background: var(--sop-cfg-accent);
+}
+.sop-cfg-style-name {
+	display: block;
+	margin-top: 8px;
+	font-weight: 600;
+	font-size: 13px;
+	color: var(--sop-text);
+}
+.sop-cfg-style-hint {
+	display: block;
+	margin-top: 2px;
+	font-size: 12px;
+	line-height: 1.35;
+	color: var(--sop-text-muted);
+}
 .sop-cfg-contrast {
 	display: block;
 	margin-top: 6px;
