@@ -152,6 +152,43 @@ usuario), con el campo **Zul File Path**:
 Todos respetan el acceso a datos del rol y salen en español o inglés según el idioma de la sesión.
 Con la disposición por filas del dashboard, Indicadores rinde mejor solo en su fila (Línea propia).
 
+Desempeño muestra los valores guardados de cada meta y recalcula en segundo plano las que tienen más de
+30 minutos (SysConfig `ZK_DASHBOARD_PERFORMANCE_REFRESH_INTERVAL`); el valor nuevo aparece en la siguiente
+carga. El gadget Performance estándar, en cambio, las recalcula mientras dibuja el dashboard: con una
+medida pesada (p. ej. "Open Invoices" de GardenWorld sobre un millón de facturas) la pestaña Inicio queda
+varios minutos en "Procesando".
+
+### Índices recomendados para bases grandes
+
+Medido con 500 mil pedidos, 1 millón de facturas y 300 mil entregas y pagos, los gadgets funcionan sin
+índices extra, pero cada consulta recorre la tabla completa (0,2–1 s cada una). Con estos índices bajan a
+milisegundos. Son opcionales y el plugin no los crea: aplicarlos con un DBA, en PostgreSQL:
+
+```sql
+-- Indicadores: pedidos de hoy, facturado del mes, pedidos por entregar
+CREATE INDEX sop_order_date ON c_order (ad_client_id, dateordered);
+CREATE INDEX sop_invoice_date ON c_invoice (ad_client_id, dateinvoiced);
+CREATE INDEX sop_orderline_todeliver ON c_orderline (c_order_id)
+  WHERE qtyordered > qtydelivered AND m_product_id IS NOT NULL;
+
+-- Pendientes: solo indexan los documentos sin completar (una fracción mínima de cada tabla)
+CREATE INDEX sop_order_pending ON c_order (updated) WHERE docstatus IN ('DR','IP','IN','WP','WC','AP');
+CREATE INDEX sop_invoice_pending ON c_invoice (updated) WHERE docstatus IN ('DR','IP','IN','WP','WC','AP');
+CREATE INDEX sop_inout_pending ON m_inout (updated) WHERE docstatus IN ('DR','IP','IN','WP','WC','AP');
+CREATE INDEX sop_payment_pending ON c_payment (updated) WHERE docstatus IN ('DR','IP','IN','WP','WC','AP');
+```
+
+| Consulta | Sin índice | Con índice |
+|---|---|---|
+| Pedidos de venta hoy | 180–200 ms | 0,5 ms |
+| Facturado este mes | 770–1000 ms | 125 ms (el resto es `currencyBase()` por factura) |
+| Pedidos por entregar | 475–530 ms | 165–195 ms |
+| Pendientes (por tabla) | 37–390 ms | 0,1–0,3 ms |
+
+Los índices parciales de Pendientes solo sirven mientras la lista de estados coincida con la del gadget.
+Lo que sigue siendo lento con mucho volumen es del core: el gadget **Activities** cuenta los documentos sin
+procesar sobre `RV_Unprocessed` (~0,7 s) en cada carga.
+
 ## Personalizar el color de acento
 
 SysConfig `SOP_THEME_ACCENT_COLOR` (client System) con un color hex, p. ej. `#0F766E`. Los tonos de

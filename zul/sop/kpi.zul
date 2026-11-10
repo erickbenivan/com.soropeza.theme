@@ -106,11 +106,11 @@
 		+ " WHERE ol.C_Order_ID=C_Order.C_Order_ID AND ol.M_Product_ID IS NOT NULL AND ol.QtyOrdered>ol.QtyDelivered)";
 	BigDecimal toDeliver = value("SELECT COUNT(*) FROM C_Order WHERE " + whereToDeliver, "C_Order", null, null);
 
+	// DPActivitiesModel.getUnprocessedCount() is not used: it scans every branch of RV_Unprocessed
+	// (~0.7 s on a few million documents) and the Pending documents gadget already lists them
 	int workflow = 0;
-	int unprocessed = 0;
 	try {
 		workflow = DPActivitiesModel.getWorkflowCount();
-		unprocessed = DPActivitiesModel.getUnprocessedCount();
 	} catch (Exception e) {
 		log.warning(e.getLocalizedMessage());
 	}
@@ -133,7 +133,7 @@
 		fmt(intFormat, toDeliver), "", es ? "Completos con líneas pendientes" : "Completed, with lines pending"));
 	cards.add(card("workflow", "z-icon-tasks", es ? "Workflow por atender" : "Workflow to attend",
 		String.valueOf(workflow), "",
-		unprocessed > 0 ? unprocessed + (es ? " documentos sin procesar" : " unprocessed documents") : (es ? "Actividades asignadas" : "Assigned activities")));
+		es ? "Actividades asignadas" : "Assigned activities"));
 
 	void open(String key) {
 		MQuery q = null;
