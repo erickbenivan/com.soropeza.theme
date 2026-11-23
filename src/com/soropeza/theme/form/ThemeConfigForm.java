@@ -627,6 +627,10 @@ public class ThemeConfigForm extends ADForm {
 				s.changed = true;
 			});
 			row.appendChild(dark);
+			if (s.isOtherStylesheet()) { // not made by this form: the row can only turn dark mode on
+				scopeList.appendChild(row);
+				continue;
+			}
 
 			Toolbarbutton remove = new Toolbarbutton();
 			remove.setIconSclass("z-icon-trash");
@@ -734,7 +738,9 @@ public class ThemeConfigForm extends ADForm {
 			t("Color base del panel. El botón de la tarjeta de login usa el mismo color.",
 				"Base color of the panel. The login card button uses the same color."),
 			heroColor);
-		logoUrl = new Textbox(Util.isEmpty(store.getSysConfig(ThemeStore.LOGO_LARGE, 0)) ? "" : store.getSysConfig(ThemeStore.LOGO_LARGE, 0));
+		String logoLarge = store.getSysConfig(ThemeStore.LOGO_LARGE, 0);
+		String heroLogoWhite = store.getSysConfig(ThemeStore.HERO_LOGO_WHITE, 0);
+		logoUrl = new Textbox(Util.isEmpty(logoLarge) ? "" : logoLarge);
 		logoUrl.setPlaceholder(t("Logo de iDempiere", "iDempiere logo"));
 		logoUrl.setHflex("1");
 		logoUrl.setDisabled(ro);
@@ -747,7 +753,7 @@ public class ThemeConfigForm extends ADForm {
 			{ "", t("Automático (blanco solo con el logo de iDempiere)", "Automatic (white only with the iDempiere logo)") },
 			{ "Y", t("Sí: pintarlo de blanco", "Yes: paint it white") },
 			{ "N", t("No: en sus colores, sobre un recuadro blanco", "No: in its own colors, on a white box") } },
-			store.getSysConfig(ThemeStore.HERO_LOGO_WHITE, 0) == null ? "" : store.getSysConfig(ThemeStore.HERO_LOGO_WHITE, 0).toUpperCase());
+			heroLogoWhite == null ? "" : heroLogoWhite.toUpperCase());
 		logoWhite.setDisabled(ro);
 		logoWhite.addEventListener(Events.ON_SELECT, e -> refreshPreview());
 		setting(brand, "SOP_LOGIN_HERO_LOGO_WHITE",
@@ -917,7 +923,7 @@ public class ThemeConfigForm extends ADForm {
 				Textbox box = new Textbox(value);
 				box.setPlaceholder(def);
 				box.setHflex("1");
-				if (key.endsWith("Text") && !key.endsWith("Title")) {
+				if (key.endsWith("Text")) {
 					box.setMultiline(true);
 					box.setRows(2);
 				}

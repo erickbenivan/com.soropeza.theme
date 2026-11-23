@@ -68,9 +68,12 @@
 
 <%-- Optional accent from SysConfig SOP_THEME_ACCENT_COLOR (System tenant, set from the Theme
      Configuration form). The tuned palette above stays as is unless the value is a plain hex
-     color; the other accent shades are derived from it. --%>
+     color (#RGB or #RRGGBB, checked char by char: DSP has no regex); the other accent shades are
+     derived from it. --%>
 <c:set var="sopAccent" value="${c:trim(u:sysConfig('SOP_THEME_ACCENT_COLOR', ''))}"/>
-<c:if test="${c:startsWith(sopAccent, '#') and (c:length(sopAccent) == 7 or c:length(sopAccent) == 4) and c:indexOf(sopAccent, ';') < 0 and c:indexOf(sopAccent, '}') < 0}">
+<c:set var="sopAccentOk" value="${c:startsWith(sopAccent, '#') and (c:length(sopAccent) == 7 or c:length(sopAccent) == 4)}"/>
+<c:if test="${sopAccentOk}"><c:forEach var="i" begin="1" end="${c:length(sopAccent) - 1}"><c:if test="${c:indexOf('0123456789abcdefABCDEF', c:substring(sopAccent, i, i + 1)) < 0}"><c:set var="sopAccentOk" value="${false}"/></c:if></c:forEach></c:if>
+<c:if test="${sopAccentOk}">
 :root {
 	--sop-accent: ${sopAccent};
 	--sop-accent-hover: color-mix(in srgb, ${sopAccent} 88%, #000000);

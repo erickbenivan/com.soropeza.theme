@@ -279,10 +279,12 @@ public class ThemeStore {
 		for (Map.Entry<String, String> e : byLanguage.entrySet()) {
 			if (e.getKey().equals(base))
 				continue;
+			// only the rows whose text changed: an untouched copy of the base text stays IsTranslated=N
 			int n = DB.executeUpdateEx("UPDATE AD_Message_Trl SET MsgText=?, IsTranslated='Y', IsActive='Y', Updated=?, UpdatedBy=?"
-				+ " WHERE AD_Message_ID=? AND AD_Language=?",
-				new Object[] { e.getValue(), now, userId, msg.getAD_Message_ID(), e.getKey() }, trxName);
-			if (n == 0) {
+				+ " WHERE AD_Message_ID=? AND AD_Language=? AND (MsgText<>? OR IsActive='N')",
+				new Object[] { e.getValue(), now, userId, msg.getAD_Message_ID(), e.getKey(), e.getValue() }, trxName);
+			if (n == 0 && DB.getSQLValueEx(trxName, "SELECT COUNT(*) FROM AD_Message_Trl WHERE AD_Message_ID=? AND AD_Language=?",
+					msg.getAD_Message_ID(), e.getKey()) == 0) {
 				DB.executeUpdateEx("INSERT INTO AD_Message_Trl (AD_Message_ID, AD_Language, AD_Client_ID, AD_Org_ID, IsActive,"
 					+ " Created, CreatedBy, Updated, UpdatedBy, MsgText, IsTranslated, AD_Message_Trl_UU)"
 					+ " VALUES (?,?,0,0,'Y',?,?,?,?,?,'Y',?)",
@@ -353,7 +355,10 @@ public class ThemeStore {
 
 	/** Apply the dark mode choice of one scope */
 	public void saveThemeScope(ThemeScope scope, String name, String trxName) {
-		MUserDefTheme theme = scope.id > 0 ? new MUserDefTheme(ctx, scope.id, trxName) : null;
+		// read the record again: setModernLogin may have deleted it or changed its details in this same save
+		MUserDefTheme theme = scope.id > 0
+			? new Query(ctx, MUserDefTheme.Table_Name, "AD_UserDef_Theme_ID=?", trxName).setParameters(scope.id).first()
+			: null;
 		boolean wantDark = scope.dark && !scope.removed;
 		if (theme == null && wantDark) {
 			// an inactive record with the same scope is not listed, but the unique index still sees it: reuse it
@@ -387,10 +392,13 @@ public class ThemeStore {
 			}
 			return;
 		}
-		if (scope.isOtherStylesheet() && !scope.removed)
+		// a record with another stylesheet was not made by this form: never delete or clear it
+		if (scope.isOtherStylesheet())
 			return;
+		int details = DB.getSQLValueEx(trxName,
+			"SELECT COUNT(*) FROM AD_UserDef_Theme_Detail WHERE AD_UserDef_Theme_ID=?", theme.getAD_UserDef_Theme_ID());
 		// An empty record would still win the best match and hide broader records: remove it
-		if (scope.details == 0) {
+		if (details == 0) {
 			theme.deleteEx(true);
 		} else if (!Util.isEmpty(theme.getStylesheet(), true)) {
 			theme.setStylesheet(null);
@@ -431,7 +439,9 @@ public class ThemeStore {
 			theme.setName(name);
 			theme.saveEx();
 		} else if (on && !theme.isActive()) {
+			// the old stylesheet (e.g. dark mode) was off while inactive: keep it off
 			theme.setIsActive(true);
+			theme.setStylesheet(null);
 			theme.saveEx();
 		}
 		MUserDefThemeDetail detail = getLoginDetail(theme, trxName);
@@ -511,9 +521,8 @@ public class ThemeStore {
 
 	/** Name of a new gadget in each system language (insert or update of the _Trl rows) */
 	private void translateGadget(MDashboardContent content, Object[] gadget, String trxName) {
-		String list = DB.getSQLValueStringEx(trxName, "SELECT STRING_AGG(AD_Language, ',') FROM AD_Language"
-			+ " WHERE IsSystemLanguage='Y' AND IsBaseLanguage='N' AND IsActive='Y'");
-		String[] languages = Util.isEmpty(list) ? new String[0] : list.split(",");
+		List<String> languages = new ArrayList<String>(getLanguages().keySet());
+		languages.remove(Language.getBaseAD_Language());
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		int userId = Env.getAD_User_ID(ctx);
 		for (String language : languages) {

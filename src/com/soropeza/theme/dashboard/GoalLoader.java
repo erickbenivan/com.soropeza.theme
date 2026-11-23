@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.logging.Level;
 
 import org.adempiere.util.ServerContext;
@@ -86,25 +87,31 @@ public final class GoalLoader {
 			return;
 		final Properties threadCtx = new Properties();
 		threadCtx.putAll(ctx);
-		Adempiere.getThreadPoolExecutor().submit(() -> {
-			try {
-				ServerContext.setCurrentInstance(threadCtx);
-				for (Integer id : todo) {
-					try {
-						MGoal goal = new MGoal(threadCtx, id, null);
-						// recheck: another session may have refreshed it meanwhile
-						goal.updateGoal(false);
-					} catch (Exception e) {
-						log.log(Level.WARNING, "PA_Goal_ID=" + id, e);
-					} finally {
-						running.remove(id);
+		try {
+			Adempiere.getThreadPoolExecutor().submit(() -> {
+				try {
+					ServerContext.setCurrentInstance(threadCtx);
+					for (Integer id : todo) {
+						try {
+							MGoal goal = new MGoal(threadCtx, id, null);
+							// recheck: another session may have refreshed it meanwhile
+							goal.updateGoal(false);
+						} catch (Exception e) {
+							log.log(Level.WARNING, "PA_Goal_ID=" + id, e);
+						} finally {
+							running.remove(id);
+						}
 					}
+				} finally {
+					for (Integer id : todo)
+						running.remove(id);
+					ServerContext.dispose();
 				}
-			} finally {
-				for (Integer id : todo)
-					running.remove(id);
-				ServerContext.dispose();
-			}
-		});
+			});
+		} catch (RejectedExecutionException e) {
+			// pool shutting down: let the next render try again
+			running.removeAll(todo);
+			log.log(Level.WARNING, "Goal refresh not scheduled", e);
+		}
 	}
 }
