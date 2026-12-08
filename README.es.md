@@ -41,6 +41,8 @@ iDempiere 13 (ZK 10.3) con el tema por defecto `iceblue_c` (SysConfig `ZK_THEME`
    Para aplicarlo desde la línea de comandos con `RUN_ApplyPackInFromFolder.sh`, copiarlo antes con el
    nombre que espera ese script, `yyyymmddHHMM_SYSTEM_<nombre>.zip` (p. ej.
    `202611090000_SYSTEM_SoropezaTheme.zip`); la ventana Pack In acepta `2Pack_1.0.0.zip` tal cual.
+   Importarlo de nuevo vuelve el color del panel del login y sus textos a los valores por defecto:
+   configurarlos otra vez desde la ventana después.
 
 Para desinstalar, quitar el bundle y reiniciar: el tema vuelve a `iceblue_c` original.
 
