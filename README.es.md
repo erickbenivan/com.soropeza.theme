@@ -38,6 +38,9 @@ iDempiere 13 (ZK 10.3) con el tema por defecto `iceblue_c` (SysConfig `ZK_THEME`
 4. Como System, importar `2pack/2Pack_1.0.0.zip` desde la ventana **Pack In** (un fragment no puede
    aplicarlo solo al arrancar). Crea el tipo de entidad `SOP`, la ventana **Configuración del tema**, su
    entrada de menú y los textos del login.
+   Para aplicarlo desde la línea de comandos con `RUN_ApplyPackInFromFolder.sh`, copiarlo antes con el
+   nombre que espera ese script, `yyyymmddHHMM_SYSTEM_<nombre>.zip` (p. ej.
+   `202611090000_SYSTEM_SoropezaTheme.zip`); la ventana Pack In acepta `2Pack_1.0.0.zip` tal cual.
 
 Para desinstalar, quitar el bundle y reiniciar: el tema vuelve a `iceblue_c` original.
 

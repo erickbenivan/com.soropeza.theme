@@ -54,6 +54,9 @@ iDempiere 13 (ZK 10.3) with the default `iceblue_c` theme (SysConfig `ZK_THEME` 
 4. As System, import `2pack/2Pack_1.0.0.zip` from the **Pack In** window (a fragment cannot apply it by
    itself at startup). It creates the `SOP` entity type, the **Theme Configuration** form, its menu entry
    and the login texts.
+   To apply it from the command line with `RUN_ApplyPackInFromFolder.sh` instead, copy it first with the
+   name that script expects, `yyyymmddHHMM_SYSTEM_<name>.zip` (e.g. `202611090000_SYSTEM_SoropezaTheme.zip`);
+   the Pack In window accepts `2Pack_1.0.0.zip` as is.
 
 To uninstall, remove the bundle and restart: the theme goes back to the stock `iceblue_c`.
 
