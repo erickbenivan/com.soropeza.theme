@@ -67,7 +67,7 @@ los dos botones junto a su nombre.
 
 ## Más información
 
-- [Guía técnica](docs/TECHNICAL.md) (en inglés): dónde se guarda cada opción, configuración manual,
-  índices para bases grandes.
+- [Guía técnica](docs/TECHNICAL.es.md): dónde se guarda cada opción, configuración manual, índices
+  para bases grandes.
 - [Changelog](CHANGELOG.md)
 - Licencia: GPL-2.0-or-later.
