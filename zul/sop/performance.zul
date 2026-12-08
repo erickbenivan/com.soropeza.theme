@@ -20,6 +20,7 @@
 	import org.compiere.util.CLogger;
 	import org.compiere.util.DisplayType;
 	import org.compiere.util.Env;
+	import com.soropeza.theme.dashboard.GoalLoader;
 
 	ctx = Env.getCtx();
 	es = Env.getAD_Language(ctx).startsWith("es");
@@ -30,7 +31,8 @@
 
 	goals = new ArrayList();
 	try {
-		MGoal[] list = MGoal.getUserGoals(ctx, Env.getAD_User_ID(ctx));
+		// stored values now, stale goals recalculated in the background (core getUserGoals blocks the dashboard)
+		MGoal[] list = GoalLoader.getUserGoals(ctx, Env.getAD_User_ID(ctx));
 		for (int i = 0; list != null && i < list.length; i++) {
 			MGoal g = list[i];
 			HashMap r = new HashMap();

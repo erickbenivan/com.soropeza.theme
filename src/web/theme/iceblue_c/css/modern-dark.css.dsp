@@ -1,4 +1,6 @@
 <%@ page contentType="text/css;charset=UTF-8" %>
+<%@ taglib uri="http://www.zkoss.org/dsp/web/core" prefix="c" %>
+<%@ taglib uri="http://www.idempiere.org/dsp/web/util" prefix="u" %>
 <%--
   Soropeza Theme for iDempiere - dark variant.
 
@@ -52,6 +54,22 @@
 	--sop-shadow-md: 0 6px 16px rgba(0, 0, 0, 0.40), 0 1px 3px rgba(0, 0, 0, 0.30);
 	--sop-shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
 }
+
+<%-- accent from SysConfig SOP_THEME_ACCENT_COLOR (same check as fragment/custom.css.dsp) --%>
+<c:set var="sopAccent" value="${c:trim(u:sysConfig('SOP_THEME_ACCENT_COLOR', ''))}"/>
+<c:set var="sopAccentOk" value="${c:startsWith(sopAccent, '#') and (c:length(sopAccent) == 7 or c:length(sopAccent) == 4)}"/>
+<c:if test="${sopAccentOk}"><c:forEach var="i" begin="1" end="${c:length(sopAccent) - 1}"><c:if test="${c:indexOf('0123456789abcdefABCDEF', c:substring(sopAccent, i, i + 1)) < 0}"><c:set var="sopAccentOk" value="${false}"/></c:if></c:forEach></c:if>
+<c:if test="${sopAccentOk}">
+:root {
+	--sop-accent: ${sopAccent};
+	--sop-accent-hover: color-mix(in srgb, ${sopAccent} 88%, #ffffff);
+	--sop-accent-active: color-mix(in srgb, ${sopAccent} 85%, #000000);
+	--sop-accent-text: color-mix(in srgb, ${sopAccent} 55%, #ffffff);
+	--sop-accent-soft: color-mix(in srgb, ${sopAccent} 12%, transparent);
+	--sop-accent-selected: color-mix(in srgb, ${sopAccent} 22%, transparent);
+	--sop-focus-ring: 0 0 0 3px color-mix(in srgb, ${sopAccent} 32%, transparent);
+}
+</c:if>
 
 <%-- inline light backgrounds set from Java (DateRangeEditor, LinkWindow, WChat, find window, Mask...) --%>
 [style*="background: white"], [style*="background-color: white"],

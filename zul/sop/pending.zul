@@ -36,6 +36,10 @@
 	log = CLogger.getCLogger("com.soropeza.theme.pending");
 	maxRows = 8;
 	pendingStatus = "('DR','IP','IN','WP','WC','AP')";
+	// explicit LIMIT: JDBC setMaxRows alone does not tell the planner, which then sorts every pending row
+	String limit(String sql) {
+		return DB.getDatabase().isPagingSupported() ? DB.getDatabase().addPagingSQL(sql, 1, maxRows) : sql;
+	}
 
 	DecimalFormat amtFormat = DisplayType.getNumberFormat(DisplayType.Amount, Env.getLanguage(ctx));
 	SimpleDateFormat dateFormat = DisplayType.getDateFormat(DisplayType.Date, Env.getLanguage(ctx));
@@ -50,6 +54,7 @@
 			+ (amountColumn == null ? " LEFT OUTER JOIN C_Currency cur ON (1=0)" : " LEFT OUTER JOIN C_Currency cur ON (cur.C_Currency_ID=t.C_Currency_ID)")
 			+ " WHERE t.IsActive='Y' AND t.DocStatus IN " + pendingStatus;
 		sql = role.addAccessSQL(sql, "t", MRole.SQL_FULLYQUALIFIED, MRole.SQL_RO) + " ORDER BY t.Updated DESC";
+		sql = limit(sql);
 		int tableId = MTable.getTable_ID(table);
 		PreparedStatement pstmt = null;
 		ResultSet rs = null;
@@ -87,13 +92,17 @@
 	load("C_Payment", "PayAmt", "DateTrx");
 
 	// any other document table (inventory, bank statement, cash journal...) through the view
-	// iDempiere itself uses for "Unprocessed Documents"
+	// iDempiere itself uses for "Unprocessed Documents". Filtering on u.AD_Table_ID (a constant in
+	// each UNION branch) lets the database skip the four big tables already loaded above.
+	String knownTables = MTable.getTable_ID("C_Order") + "," + MTable.getTable_ID("C_Invoice") + ","
+		+ MTable.getTable_ID("M_InOut") + "," + MTable.getTable_ID("C_Payment");
 	String sqlOther = "SELECT u.AD_Table_ID, u.Record_ID, u.DocumentNo, COALESCE(tt.Name, t.Name), u.DocStatus, u.DateDoc, u.Updated"
 		+ " FROM RV_Unprocessed u"
 		+ " INNER JOIN AD_Table t ON (t.AD_Table_ID=u.AD_Table_ID)"
 		+ " LEFT OUTER JOIN AD_Table_Trl tt ON (tt.AD_Table_ID=t.AD_Table_ID AND tt.AD_Language='" + Env.getAD_Language(ctx) + "')"
-		+ " WHERE t.TableName NOT IN ('C_Order','C_Invoice','M_InOut','C_Payment') AND u.DocStatus IN " + pendingStatus;
+		+ " WHERE u.AD_Table_ID NOT IN (" + knownTables + ") AND u.DocStatus IN " + pendingStatus;
 	sqlOther = role.addAccessSQL(sqlOther, "u", MRole.SQL_FULLYQUALIFIED, MRole.SQL_RO) + " ORDER BY u.Updated DESC";
+	sqlOther = limit(sqlOther);
 	PreparedStatement pstmt = null;
 	ResultSet rs = null;
 	try {
