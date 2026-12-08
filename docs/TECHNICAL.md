@@ -1,5 +1,7 @@
 # Soropeza Theme: technical guide
 
+*[Leer en español](TECHNICAL.es.md)*
+
 For administrators and developers. End users only need the [README](../README.md): every option below
 can be set from the **Theme Configuration** form. This guide explains where each option is stored and
 how to set it by hand.
