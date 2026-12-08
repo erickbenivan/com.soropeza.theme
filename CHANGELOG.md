@@ -35,7 +35,7 @@ default `iceblue_c` theme.
 - Gadgets Indicators, Pending documents and Performance, following the role's data access.
 - Tested on 500k orders, 1M invoices and 300k shipments and payments: explicit row limits, union branch
   pruning on `RV_Unprocessed`, and goals recalculated in the background instead of while rendering.
-  Optional indexes documented in the README.
+  Optional indexes documented in the technical guide (`docs/TECHNICAL.md`).
 - Gadgets created from the configuration form get their name translated to every system language.
 
 ### Theme Configuration form

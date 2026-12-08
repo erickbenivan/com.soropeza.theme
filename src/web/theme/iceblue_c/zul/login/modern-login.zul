@@ -6,7 +6,7 @@
   four border regions), with the west region replaced by a brand panel.
 
   Not used unless a Theme Customization record of the System tenant maps
-  "zul/login/login.zul" to "zul/login/modern-login.zul" (see README).
+  "zul/login/login.zul" to "zul/login/modern-login.zul" (see docs/TECHNICAL.md).
 -->
 <zk>
 <borderlayout id="layout" sclass="login-window modern-login">
