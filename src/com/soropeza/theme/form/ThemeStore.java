@@ -469,13 +469,17 @@ public class ThemeStore {
 	/* Dashboard gadgets (PA_DashboardContent)                             */
 	/* ------------------------------------------------------------------ */
 
+	/** Dashboard Content for every user and role: NULL or 0 in both columns */
+	private static final String FOR_EVERYONE = "COALESCE(AD_User_ID,0)=0 AND COALESCE(AD_Role_ID,0)=0";
+
 	/**
 	 * @return 1 active in this tenant, 2 active in the System tenant (shared), 0 otherwise.
-	 * Only records for every user and role count.
+	 * Only records for every user and role count. Like the core (MDashboardContent.getForSessionQuery),
+	 * an empty user or role is NULL or 0; 0 is the column default, so records made in the window have it.
 	 */
 	public int getGadgetState(String zul) {
 		int id = DB.getSQLValueEx(null, "SELECT MAX(AD_Client_ID)+1 FROM PA_DashboardContent"
-			+ " WHERE ZulFilePath=? AND AD_Client_ID IN (0,?) AND IsActive='Y' AND AD_User_ID IS NULL AND AD_Role_ID IS NULL",
+			+ " WHERE ZulFilePath=? AND AD_Client_ID IN (0,?) AND IsActive='Y' AND " + FOR_EVERYONE,
 			zul, clientId);
 		if (id <= 0)
 			return 0;
@@ -490,7 +494,7 @@ public class ThemeStore {
 	public void setGadget(Object[] gadget, boolean on, String trxName) {
 		String zul = (String) gadget[0];
 		MDashboardContent content = new Query(ctx, MDashboardContent.Table_Name,
-			"ZulFilePath=? AND AD_Client_ID=? AND AD_User_ID IS NULL AND AD_Role_ID IS NULL", trxName)
+			"ZulFilePath=? AND AD_Client_ID=? AND " + FOR_EVERYONE, trxName)
 			.setParameters(zul, clientId)
 			.setOrderBy("IsActive DESC, PA_DashboardContent_ID")
 			.first();
