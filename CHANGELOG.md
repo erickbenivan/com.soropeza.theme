@@ -3,7 +3,7 @@
 All notable changes to this project. Versions follow the 2Pack (`2pack/2Pack_<version>.zip`); the bundle
 version (`13.0.0`) tracks the iDempiere release it targets.
 
-## [1.0.0] - 2026-11-09
+## [1.0.0] - 2026-12-07
 
 First release for iDempiere 13 (ZK 10.3), as a fragment of `org.adempiere.ui.zk` layered on top of the
 default `iceblue_c` theme.
@@ -28,6 +28,8 @@ default `iceblue_c` theme.
 - Restyled login card.
 - Optional split-screen login with a brand panel: color, logo, eleven texts per language (AD_Message),
   each one can be hidden. The panel follows the language selected in the login card.
+- Role selection, forgot password, change password and MFA panels use the same full-width buttons as
+  the login card.
 
 ### Dashboard
 - Gadgets Indicators, Pending documents and Performance, following the role's data access.
@@ -41,5 +43,9 @@ default `iceblue_c` theme.
 - Eight sample styles (accent + login color) with a mini preview; all keep WCAG AA button text.
 - System settings read-only from other tenants; saving only writes what changed.
 - 2Pack with the `SOP` entity type, the form, its menu entry and the login texts.
+
+### Known limitations
+- Importing the 2Pack again puts the login panel color and the login texts back to their defaults
+  (the 2Pack carries them). Set them again from the form after a re-import.
 
 [1.0.0]: 2pack/2Pack_1.0.0.zip
