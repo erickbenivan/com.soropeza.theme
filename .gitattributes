@@ -1,0 +1,2 @@
+# The .dsp files are CSS served through a JSP-like template: count them as CSS, not Faust
+*.dsp linguist-language=CSS
