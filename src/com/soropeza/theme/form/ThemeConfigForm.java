@@ -790,8 +790,8 @@ public class ThemeConfigForm extends ADForm {
 		}
 		preview.appendChild(fakeCards);
 		previewBox.appendChild(preview);
-		Label previewHelp = new Label(t("Aproximada: el login real se ve en otra pestaña del navegador, sin cerrar esta sesión.",
-			"Approximate: open the real login in another browser tab, without closing this session."));
+		Label previewHelp = new Label(t("Aproximada: el login real se ve en una ventana privada (incógnito) del navegador, sin cerrar esta sesión.",
+			"Approximate: open the real login in a private (incognito) browser window, without closing this session."));
 		previewHelp.setSclass("sop-cfg-help");
 		previewHelp.setMultiline(true);
 		previewBox.appendChild(previewHelp);
