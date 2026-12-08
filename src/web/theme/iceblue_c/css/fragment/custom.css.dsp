@@ -950,7 +950,8 @@ td.login-label > .z-div[style*="underline"] .z-label {
 	border-left: none !important;
 	border-radius: 0 8px 8px 0;
 }
-.login-btn.btn-cancel {
+<%-- reset/change password and MFA panels replace the sclass, so their buttons only keep login-btn: match by icon --%>
+.login-btn.btn-cancel, .login-box-footer .login-btn:has(> .z-icon-Cancel) {
 	width: 100%;
 	height: 40px;
 	border-radius: 8px;
@@ -959,7 +960,7 @@ td.login-label > .z-div[style*="underline"] .z-label {
 	color: var(--sop-text) !important;
 	box-shadow: none !important;
 }
-.login-btn.btn-cancel:hover {
+.login-btn.btn-cancel:hover, .login-box-footer .login-btn:has(> .z-icon-Cancel):hover {
 	background: var(--sop-surface-3) !important;
 }
 <%-- footer: full-width primary button, Help as a quiet link --%>
@@ -987,7 +988,7 @@ td.login-label > .z-div[style*="underline"] .z-label {
 	width: 100%;
 	padding: 0 !important;
 }
-.login-btn.btn-ok {
+.login-btn.btn-ok, .login-box-footer .login-btn:has(> .z-icon-Ok) {
 	width: 100%;
 	height: 42px;
 	font-size: 15px !important;
