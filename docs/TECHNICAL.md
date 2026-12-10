@@ -47,7 +47,11 @@ counterparts in `modern-dark.css.dsp`).
 **Re-importing** the 2Pack puts the login panel color and the login texts back to their defaults, because
 the package carries them. Set them again from the form afterwards.
 
-**Uninstall:** remove the bundle and restart. The theme goes back to the stock `iceblue_c`.
+**Uninstall:** first turn off, in Theme Configuration, everything that points to files of the bundle,
+and save: dark mode in every scope (Theme Customization keeps `/css/modern-dark.css.dsp`), the split
+login (the `zul/login/login.zul` → `modern-login.zul` detail) and the three gadgets (their
+`ZulFilePath` is inside the bundle). Then remove the bundle and restart. The theme goes back to the
+stock `iceblue_c`; the form, messages and remaining records stay in the database.
 
 ## Theme Configuration form
 

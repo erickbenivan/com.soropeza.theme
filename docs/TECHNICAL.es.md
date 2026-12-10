@@ -48,7 +48,11 @@ equivalentes en `modern-dark.css.dsp`).
 **Reimportar** el 2Pack vuelve el color del panel del login y sus textos a los valores por defecto, porque
 el paquete los trae. Configurarlos otra vez desde la ventana después.
 
-**Desinstalar:** quitar el bundle y reiniciar. El tema vuelve a `iceblue_c` original.
+**Desinstalar:** primero apagar en Configuración del tema todo lo que apunta a archivos del bundle, y
+guardar: el modo oscuro en todos los alcances (Theme Customization guarda `/css/modern-dark.css.dsp`),
+el login dividido (el detalle `zul/login/login.zul` → `modern-login.zul`) y los tres gadgets (su
+`ZulFilePath` está dentro del bundle). Después quitar el bundle y reiniciar. El tema vuelve a
+`iceblue_c` original; la ventana, los mensajes y los registros restantes quedan en la base.
 
 ## Ventana Configuración del tema
 
