@@ -1,13 +1,26 @@
 # Changelog
 
-All notable changes to this project. Versions follow the 2Pack (`2pack/2Pack_<version>.zip`); the bundle
-version (`13.0.0`) tracks the iDempiere release it targets.
+All notable changes to this project. The 2Pack (`2pack/2Pack_<version>.zip`) keeps the version in which it
+last changed; the bundle version (`13.0.0`) tracks the iDempiere release it targets.
 
-## [Unreleased]
+## [1.0.1] - 2026-12-10
+
+Only the jar changes. The 2Pack is still `2Pack_1.0.0.zip`: to upgrade from 1.0.0, replace the jar and
+restart, without importing the 2Pack again.
 
 ### Login
+- SSO button styled as a full-width secondary button, placed after the OK button with a divider line
+  (one line even with several SSO providers). Contributed by @erickbenivan (#2).
+- Forgot password, change password and MFA panels: the title shows again, rows whose fields are all
+  hidden no longer leave gaps, the stray lock icon is gone, and the icon-only OK / Cancel buttons show
+  their translated label (#2).
 - Hidden checkboxes no longer break the grouped checkbox box: in the MFA panel the "Register this device"
   row stuck to the validation code field (or an empty box border showed above it).
+
+### Documentation
+- Short READMEs for end users, and the technical guide in English and Spanish (`docs/TECHNICAL.md`,
+  `docs/TECHNICAL.es.md`).
+- Uninstall steps: turn off dark mode, the split login and the gadgets before removing the jar.
 
 ## [1.0.0] - 2026-12-07
 
@@ -54,4 +67,5 @@ default `iceblue_c` theme.
 - Importing the 2Pack again puts the login panel color and the login texts back to their defaults
   (the 2Pack carries them). Set them again from the form after a re-import.
 
-[1.0.0]: 2pack/2Pack_1.0.0.zip
+[1.0.1]: https://github.com/sergioropeza/com.soropeza.theme/releases/tag/v1.0.1
+[1.0.0]: https://github.com/sergioropeza/com.soropeza.theme/releases/tag/v1.0.0
