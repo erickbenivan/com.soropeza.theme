@@ -789,7 +789,7 @@ input[type="checkbox"]:checked {
 	margin: 0 !important;
 	padding: 0 !important;
 }
-.login-box:not(:has(.btn-cancel)) .login-box-header {
+.login-box:not(:has(.z-icon-Cancel)) .login-box-header {
 	display: none;
 }
 .login-box-header-txt {
@@ -840,16 +840,16 @@ td.login-field {
 	border-radius: 8px;
 	background-color: var(--sop-surface);
 }
-.login-box:not(:has(.btn-cancel)) .login-field input:not([type="checkbox"]) {
+.login-box:not(:has(.z-icon-Cancel)) .login-field input:not([type="checkbox"]) {
 	padding-left: 38px;
 }
 <%-- field icons as pseudo-elements: Chrome autofill would paint over a background-image --%>
 td.login-field {
 	position: relative;
 }
-.login-box:not(:has(.btn-cancel)) table.login-box-body tr:has(input[autocomplete="username"]) > td.login-field::before,
-.login-box:not(:has(.btn-cancel)) table.login-box-body tr:has(input[type="password"]) > td.login-field::before,
-.login-box:not(:has(.btn-cancel)) table.login-box-body tr:has(.z-combobox) > td.login-field::before {
+.login-box:not(:has(.z-icon-Cancel)) table.login-box-body tr:has(input[autocomplete="username"]) > td.login-field::before,
+.login-box:not(:has(.z-icon-Cancel)) table.login-box-body tr:has(input[type="password"]) > td.login-field::before,
+.login-box:not(:has(.z-icon-Cancel)) table.login-box-body tr:has(.z-combobox) > td.login-field::before {
 	content: "";
 	position: absolute;
 	left: 12px;
@@ -863,13 +863,13 @@ td.login-field {
 	pointer-events: none;
 	z-index: 1;
 }
-.login-box:not(:has(.btn-cancel)) table.login-box-body tr:has(input[autocomplete="username"]) > td.login-field::before {
+.login-box:not(:has(.z-icon-Cancel)) table.login-box-body tr:has(input[autocomplete="username"]) > td.login-field::before {
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b94a3' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5'/%3E%3C/svg%3E");
 }
-.login-box:not(:has(.btn-cancel)) table.login-box-body tr:has(input[type="password"]) > td.login-field::before {
+.login-box:not(:has(.z-icon-Cancel)) table.login-box-body tr:has(input[type="password"]) > td.login-field::before {
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b94a3' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E");
 }
-.login-box:not(:has(.btn-cancel)) table.login-box-body tr:has(.z-combobox) > td.login-field::before {
+.login-box:not(:has(.z-icon-Cancel)) table.login-box-body tr:has(.z-combobox) > td.login-field::before {
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b94a3' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9s1.3-6.3 3.8-9z'/%3E%3C/svg%3E");
 }
 .login-field .z-combobox, .login-field .z-datebox {
@@ -931,10 +931,10 @@ td.login-label > .z-div[style*="underline"] .z-label {
 	letter-spacing: .06em;
 	text-transform: uppercase;
 }
-.login-box:has(.btn-cancel) table.login-box-body tr > td.login-field::before {
+.login-box:has(.z-icon-Cancel) table.login-box-body tr > td.login-field::before {
 	content: none;
 }
-.login-box:has(.btn-cancel) table.login-box-body tr > td.login-field input:not([type="checkbox"]) {
+.login-box:has(.z-icon-Cancel) table.login-box-body tr > td.login-field input:not([type="checkbox"]) {
 	padding-left: 12px;
 }
 .login-field .z-datebox-input {
@@ -962,6 +962,19 @@ td.login-label > .z-div[style*="underline"] .z-label {
 }
 .login-btn.btn-cancel:hover, .login-box-footer .login-btn:has(> .z-icon-Cancel):hover {
 	background: var(--sop-surface-3) !important;
+}
+<%-- reset/change password panels: drop rows whose fields are all hidden (ZK shows them again when needed) --%>
+.login-box:has(.z-icon-Cancel) table.login-box-body > tbody > tr:has(> td.login-field):not(:has(> td.login-field > :not([style*="display:none"]))) {
+	display: none;
+}
+<%-- those panels' OK/Cancel are icon only; the login and role panels keep btn-ok/btn-cancel and set their own label --%>
+.login-box-footer .login-btn:not(.btn-ok):has(> .z-icon-Ok)::after {
+	content: "OK";
+	margin-left: 6px;
+}
+.login-box-footer .login-btn:not(.btn-cancel):has(> .z-icon-Cancel)::after {
+	content: "Cancel";
+	margin-left: 6px;
 }
 <%-- footer: full-width primary button, Help as a quiet link --%>
 .login-box-footer {
@@ -1008,6 +1021,78 @@ td.login-label > .z-div[style*="underline"] .z-label {
 }
 .login-btn.btn-help .z-icon-Help {
 	color: inherit !important;
+}
+<%-- SSO button (LoginPanel.createSSOLoginButton, sclass "sso-login-btn"). Core puts its row inside the body
+     table, above the footer. The form becomes a flex column and the table "disappears" (display: contents),
+     so the SSO row can be ordered after the footer: fields, OK, "or" divider, SSO button. --%>
+.login-box form:has(> table.login-box-body) {
+	display: flex;
+	flex-direction: column;
+}
+.login-box form:has(> table.login-box-body) > table.login-box-body,
+.login-box form:has(> table.login-box-body) > table.login-box-body > tbody {
+	display: contents;
+}
+.login-box form:has(> table.login-box-body) > .login-box-footer {
+	order: 2;
+}
+.login-box table.login-box-body > tbody > tr:has(.sso-login-btn) {
+	order: 3;
+}
+<%-- "or" divider, only when the local login form (OK button) is shown --%>
+.login-box form:has(> table.login-box-body):has(.login-btn.btn-ok) tr:has(.sso-login-btn)::before {
+	content: "or";
+	display: block;
+	margin: 14px 0;
+	text-align: center;
+	font-size: 12px;
+	line-height: 1;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	color: var(--sop-text-subtle);
+	background:
+		linear-gradient(var(--sop-border), var(--sop-border)) left center / calc(50% - 24px) 1px no-repeat,
+		linear-gradient(var(--sop-border), var(--sop-border)) right center / calc(50% - 24px) 1px no-repeat;
+}
+.login-box td:has(> .sso-login-btn) {
+	display: block !important;
+	width: 100% !important;
+	padding: 0 !important;
+}
+.login-box .sso-login-btn.z-button {
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100% !important;
+	max-width: none !important;
+	height: 42px;
+	box-sizing: border-box;
+	font-size: 14px !important;
+	font-weight: 600;
+	border-radius: 8px !important; <%-- core login.css sets 20px !important and width 65% !important --%>
+	padding: 0 16px !important;
+	overflow: visible;
+	background: var(--sop-surface) !important;
+	border: 1px solid var(--sop-accent) !important;
+	color: var(--sop-accent-text) !important;
+	box-shadow: none !important;
+	cursor: pointer;
+}
+.login-box .sso-login-btn:hover {
+	background: var(--sop-accent-soft) !important;
+}
+.login-box .sso-login-btn:focus-visible {
+	box-shadow: var(--sop-focus-ring) !important;
+}
+.login-box .sso-login-btn img {
+	position: static;
+	height: 18px;
+	width: auto;
+}
+<%-- keep "Forgot my password" off the buttons --%>
+.login-box td.login-field:has(> a) {
+	padding: 18px 0 16px !important;
 }
 <%-- classic layout: version-info.zul ships its own <style>, so this needs the extra parent selector --%>
 .login-west-panel {
