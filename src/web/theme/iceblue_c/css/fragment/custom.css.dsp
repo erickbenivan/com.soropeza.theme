@@ -890,24 +890,29 @@ td.login-field {
 	align-items: center;
 	justify-content: center;
 }
-<%-- "select role" / "remember me" rows grouped in one soft box --%>
+<%-- "select role" / "remember me" rows grouped in one soft box. Only visible checkboxes count, so a hidden one
+     (e.g. "Preferred" in the MFA panel) neither leaves an empty box nor breaks the first/last row. ZK writes
+     "display:none" when rendering and "display: none" when hiding later, so both are excluded. --%>
+table.login-box-body > tbody > tr:has(.z-checkbox):not(:has(.z-checkbox:not([style*="display:none"]):not([style*="display: none"]))) {
+	display: none !important;
+}
 table.login-box-body > tbody > tr:has(.z-checkbox) {
 	background: var(--sop-surface-2);
 	border: 1px solid var(--sop-border);
 	border-top: none;
 	padding: 4px 12px;
 }
-table.login-box-body > tbody > tr:has(.z-checkbox):not(tr:has(.z-checkbox) + tr) {
+table.login-box-body > tbody > tr:has(.z-checkbox:not([style*="display:none"]):not([style*="display: none"])):not(tr:has(.z-checkbox:not([style*="display:none"]):not([style*="display: none"])) + tr) {
 	margin-top: 18px;
 	border-top: 1px solid var(--sop-border);
 	border-radius: 8px 8px 0 0;
 	padding-top: 10px;
 }
-table.login-box-body > tbody > tr:has(.z-checkbox):not(:has(+ tr .z-checkbox)) {
+table.login-box-body > tbody > tr:has(.z-checkbox:not([style*="display:none"]):not([style*="display: none"])):not(:has(+ tr .z-checkbox:not([style*="display:none"]):not([style*="display: none"]))) {
 	border-radius: 0 0 8px 8px;
 	padding-bottom: 10px;
 }
-table.login-box-body > tbody > tr:has(.z-checkbox):not(tr:has(.z-checkbox) + tr):not(:has(+ tr .z-checkbox)) {
+table.login-box-body > tbody > tr:has(.z-checkbox:not([style*="display:none"]):not([style*="display: none"])):not(tr:has(.z-checkbox:not([style*="display:none"]):not([style*="display: none"])) + tr):not(:has(+ tr .z-checkbox:not([style*="display:none"]):not([style*="display: none"]))) {
 	border-radius: 8px;
 }
 .login-field .z-checkbox-content {
