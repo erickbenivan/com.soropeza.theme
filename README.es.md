@@ -35,7 +35,9 @@ iDempiere 13 con el tema por defecto `iceblue_c`.
 3. Entrar como **System** e importar `2Pack_1.0.0.zip` desde la ventana **Pack In** (Importar un paquete).
 4. Recargar el navegador con **Ctrl+Shift+R**.
 
-Para desinstalar, quitar el jar y reiniciar: iDempiere vuelve a su aspecto estándar.
+Para desinstalar, primero apagar el modo oscuro, el login dividido y los gadgets en Configuración del
+tema y guardar (apuntan a archivos del jar). Después quitar el jar y reiniciar: iDempiere vuelve a su
+aspecto estándar.
 
 ## Configuración
 

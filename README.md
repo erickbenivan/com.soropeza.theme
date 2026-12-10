@@ -35,7 +35,9 @@ iDempiere 13 with the default `iceblue_c` theme.
 3. Log in as **System** and import `2Pack_1.0.0.zip` from the **Pack In** window.
 4. Reload the browser with **Ctrl+Shift+R**.
 
-To uninstall, remove the jar and restart: iDempiere goes back to its standard look.
+To uninstall, first turn off dark mode, the split login and the gadgets in Theme Configuration and
+save (they point to files inside the jar). Then remove the jar and restart: iDempiere goes back to
+its standard look.
 
 ## Configuration
 
