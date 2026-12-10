@@ -964,16 +964,16 @@ td.login-label > .z-div[style*="underline"] .z-label {
 	background: var(--sop-surface-3) !important;
 }
 <%-- reset/change password panels: drop rows whose fields are all hidden (ZK shows them again when needed) --%>
-.login-box:has(.z-icon-Cancel) table.login-box-body > tbody > tr:has(> td.login-field):not(:has(> td.login-field > :not([style*="display:none"]))) {
+.login-box:has(.z-icon-Cancel) table.login-box-body > tbody > tr:has(> td.login-field):not(:has(> td.login-field > :not([style*="display:none"]):not([style*="display: none"]))) {
 	display: none;
 }
-<%-- those panels' OK/Cancel are icon only; the login and role panels keep btn-ok/btn-cancel and set their own label --%>
-.login-box-footer .login-btn:not(.btn-ok):has(> .z-icon-Ok)::after {
-	content: "OK";
+<%-- those panels' OK/Cancel are icon only (translated text in title); the login and role panels keep btn-ok/btn-cancel and set their own label --%>
+.login-box-footer .login-btn:not(.btn-ok):has(> .z-icon-Ok)[title]::after {
+	content: attr(title);
 	margin-left: 6px;
 }
-.login-box-footer .login-btn:not(.btn-cancel):has(> .z-icon-Cancel)::after {
-	content: "Cancel";
+.login-box-footer .login-btn:not(.btn-cancel):has(> .z-icon-Cancel)[title]::after {
+	content: attr(title);
 	margin-left: 6px;
 }
 <%-- footer: full-width primary button, Help as a quiet link --%>
@@ -1024,7 +1024,7 @@ td.login-label > .z-div[style*="underline"] .z-label {
 }
 <%-- SSO button (LoginPanel.createSSOLoginButton, sclass "sso-login-btn"). Core puts its row inside the body
      table, above the footer. The form becomes a flex column and the table "disappears" (display: contents),
-     so the SSO row can be ordered after the footer: fields, OK, "or" divider, SSO button. --%>
+     so the SSO row can be ordered after the footer: fields, OK, divider, SSO button. --%>
 .login-box form:has(> table.login-box-body) {
 	display: flex;
 	flex-direction: column;
@@ -1039,20 +1039,20 @@ td.login-label > .z-div[style*="underline"] .z-label {
 .login-box table.login-box-body > tbody > tr:has(.sso-login-btn) {
 	order: 3;
 }
-<%-- "or" divider, only when the local login form (OK button) is shown --%>
+<%-- divider line above the SSO buttons, only when the local login form (OK button) is shown --%>
 .login-box form:has(> table.login-box-body):has(.login-btn.btn-ok) tr:has(.sso-login-btn)::before {
-	content: "or";
+	content: "";
 	display: block;
-	margin: 14px 0;
-	text-align: center;
-	font-size: 12px;
-	line-height: 1;
-	text-transform: uppercase;
-	letter-spacing: .06em;
-	color: var(--sop-text-subtle);
-	background:
-		linear-gradient(var(--sop-border), var(--sop-border)) left center / calc(50% - 24px) 1px no-repeat,
-		linear-gradient(var(--sop-border), var(--sop-border)) right center / calc(50% - 24px) 1px no-repeat;
+	height: 1px;
+	margin: 18px 0;
+	background: var(--sop-border);
+}
+<%-- core adds one row per SSO provider: one divider only, and a gap between the buttons --%>
+.login-box form:has(> table.login-box-body):has(.login-btn.btn-ok) tr:has(.sso-login-btn) + tr:has(.sso-login-btn)::before {
+	content: none;
+}
+.login-box table.login-box-body > tbody > tr:has(.sso-login-btn) + tr:has(.sso-login-btn) {
+	margin-top: 8px;
 }
 .login-box td:has(> .sso-login-btn) {
 	display: block !important;
