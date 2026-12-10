@@ -3,6 +3,12 @@
 All notable changes to this project. Versions follow the 2Pack (`2pack/2Pack_<version>.zip`); the bundle
 version (`13.0.0`) tracks the iDempiere release it targets.
 
+## [Unreleased]
+
+### Login
+- Hidden checkboxes no longer break the grouped checkbox box: in the MFA panel the "Register this device"
+  row stuck to the validation code field (or an empty box border showed above it).
+
 ## [1.0.0] - 2026-12-07
 
 First release for iDempiere 13 (ZK 10.3), as a fragment of `org.adempiere.ui.zk` layered on top of the
